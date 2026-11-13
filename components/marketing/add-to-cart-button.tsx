@@ -5,6 +5,7 @@ import { useAuthStore } from "@/lib/store/authStore";
 import { useCartStore, type CartItem } from "@/lib/store/cartStore";
 import { useCart } from "@/hooks/queries/cart";
 import { useAddToCart } from "@/hooks/mutations/cart";
+import { trackEvent } from "@/lib/analytics";
 
 export function AddToCartButton({
   item,
@@ -23,6 +24,15 @@ export function AddToCartButton({
     ? !!cart?.items.some((line) => line.cohort.id === item.cohortId)
     : guestItems.some((i) => i.cohortId === item.cohortId);
 
+  const trackAddToCart = () => {
+    trackEvent("add_to_cart", {
+      programme_id: item.programId,
+      programme_name: item.title,
+      value: item.priceAmount,
+      currency: item.priceCurrency,
+    });
+  };
+
   const handleClick = () => {
     if (inCart) return;
 
@@ -30,7 +40,10 @@ export function AddToCartButton({
       addToCart.mutate(
         { cohort_id: item.cohortId },
         {
-          onSuccess: () => toast.success("Added to cart."),
+          onSuccess: () => {
+            trackAddToCart();
+            toast.success("Added to cart.");
+          },
           onError: (err) => toast.error(err.message),
         },
       );
@@ -38,6 +51,7 @@ export function AddToCartButton({
     }
 
     addGuestItem(item);
+    trackAddToCart();
     toast.success("Added to cart.");
   };
 

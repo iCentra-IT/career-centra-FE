@@ -590,12 +590,14 @@ function ServerCart() {
   const onCheckout = () => {
     // A cart can hold several programs at once, unlike the single-cohort Enrol Now flow — send
     // every line's id/title rather than forcing this into a single programme_id/name pair.
-    trackEvent("enrolment_started", {
+    const eventPayload = {
       programme_id: cart.items.map((line) => line.program.id),
       programme_name: cart.items.map((line) => line.program.title).join(", "),
       value: cart.total,
       currency: cart.currency,
-    });
+    };
+    trackEvent("enrollment_started", eventPayload);
+    trackEvent("initiate_checkout", eventPayload);
     checkout.mutate(
       { coupon_code: appliedCoupon || undefined },
       {

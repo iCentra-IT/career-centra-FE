@@ -35,12 +35,38 @@ export function CheckoutSuccessContent() {
   }, []);
 
   useEffect(() => {
-    if (ranOnce.current || (orderId && Number.isFinite(orderId))) return; // CartOrderConfirm invalidates its own queries (and fires its own payment_success)
+    if (ranOnce.current || (orderId && Number.isFinite(orderId))) return; // CartOrderConfirm invalidates its own queries (and fires its own payment_success/purchase)
     ranOnce.current = true;
-    // No order id means the legacy single-cohort flow, which doesn't hand this screen an amount or
-    // programme — the confirmed-payment moment is still real (see the file comment above), just
-    // without those details to report.
-    trackEvent("payment_success");
+
+    // No order id means the single-cohort "Enrol Now" flow, which has no itemized order for this
+    // screen to read — EnrolButton stashes what it already knew (programme, amount, currency)
+    // into sessionStorage right before redirecting to the gateway, so Purchase still reports a
+    // real transaction value instead of firing bare.
+    let programmeId: string | null = null;
+    let programmeName: string | null = null;
+    let amount: string | null = null;
+    let currency: string | null = null;
+    try {
+      programmeId = sessionStorage.getItem("checkout_programme_id");
+      programmeName = sessionStorage.getItem("checkout_programme_name");
+      amount = sessionStorage.getItem("checkout_amount");
+      currency = sessionStorage.getItem("checkout_currency");
+      sessionStorage.removeItem("checkout_programme_id");
+      sessionStorage.removeItem("checkout_programme_name");
+      sessionStorage.removeItem("checkout_amount");
+      sessionStorage.removeItem("checkout_currency");
+    } catch {
+      /* sessionStorage may be unavailable */
+    }
+
+    const purchasePayload = {
+      ...(programmeId ? { programme_id: Number(programmeId) } : {}),
+      ...(programmeName ? { programme_name: programmeName } : {}),
+      ...(amount ? { value: amount } : {}),
+      ...(currency ? { currency } : {}),
+    };
+    trackEvent("payment_success", purchasePayload);
+    trackEvent("purchase", purchasePayload);
     queryClient.invalidateQueries({ queryKey: queryKeys.studentDashboard.enrollments });
     queryClient.invalidateQueries({ queryKey: ["enrollments"] });
   }, [orderId, queryClient]);

@@ -78,12 +78,14 @@ export function EnrolButton({
     }
     if (!cohortId) return;
 
-    trackEvent("enrolment_started", {
+    const eventPayload = {
       programme_id: programId,
       programme_name: programName,
       value: amount,
       currency,
-    });
+    };
+    trackEvent("enrollment_started", eventPayload);
+    trackEvent("initiate_checkout", eventPayload);
 
     initiateCheckout.mutate(
       {
@@ -93,6 +95,17 @@ export function EnrolButton({
       },
       {
         onSuccess: (data) => {
+          // The no-order-id ("Enrol Now") path has no itemized order for the success screen to
+          // read back, so it can't build a Purchase event's value/currency on its own — stash
+          // what we already know here. Cleared by checkout-success-content.tsx once read.
+          try {
+            sessionStorage.setItem("checkout_programme_id", String(programId ?? ""));
+            sessionStorage.setItem("checkout_programme_name", programName ?? "");
+            sessionStorage.setItem("checkout_amount", amount ?? "");
+            sessionStorage.setItem("checkout_currency", currency ?? "");
+          } catch {
+            /* sessionStorage may be unavailable */
+          }
           // If initiate now returns an order id, let the confirm screen track it (same as the
           // cart checkout flow); otherwise it falls back to verifying by payment reference.
           if (data.order_id != null) {

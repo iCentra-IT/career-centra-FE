@@ -61,13 +61,15 @@ export function CartOrderConfirm({
     queryClient.invalidateQueries({ queryKey: ["enrollments"] });
 
     if (order?.status === "confirmed") {
-      trackEvent("payment_success", {
+      const purchasePayload = {
         programme_id: order.items.map((item) => item.program.id),
         programme_name: order.items.map((item) => item.program.title).join(", "),
         value: order.total_amount,
         currency: order.currency,
         transaction_id: order.payment_reference,
-      });
+      };
+      trackEvent("payment_success", purchasePayload);
+      trackEvent("purchase", purchasePayload);
       toast.success("Payment confirmed — you're enrolled!");
     } else {
       toast.error("Payment failed.");
