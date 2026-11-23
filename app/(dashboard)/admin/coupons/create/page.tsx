@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useCreateCoupon } from "@/hooks/mutations/coupon";
-import { CouponForm } from "@/components/dashboard/coupon-form";
+import { CouponForm } from "@/components/dashboard/coupons/coupon-form";
 
 const CreateCouponPage = () => {
   const router = useRouter();

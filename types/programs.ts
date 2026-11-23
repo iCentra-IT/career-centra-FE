@@ -86,10 +86,13 @@ export interface ProgramListFilters {
 // on GET /api/cohorts/ (types/cohort.ts's `Cohort`), each embedding a `program` summary the other
 // way around. Use useCohortsByProgram(program.id) (hooks/queries/cohort) to get a program's
 // scheduled cohorts, not this type.
-// Confirmed real shape from an actual captured GET /api/programs/ response (paginated: {success,
-// count, total_pages, next, previous, results}, 8 real programs) — every field below was present
-// on every item, so none of them are optional.
-export interface PublicProgramListing {
+// Shared by every program list/summary shape the API hands back (GET /api/programs/, GET
+// /api/programs/{slug}/, career-path program listings) — ~90% of PublicProgramListing and
+// ProgramListItem below turned out to be this exact same field set under two different names, so
+// pulling it out here is what lets program-card.tsx's ProgramCard (which only ever reads fields
+// off this base) serve both the public catalog and career-path listings as one implementation,
+// instead of the two being hand-copied (the old career-path-program-card.tsx).
+export interface ProgramSummaryBase {
   id: number;
   title: string;
   slug: string;
@@ -99,27 +102,21 @@ export interface PublicProgramListing {
   level_display: string;
   audience: ProgramAudience;
   audience_display: string;
-  platform: string;
-  platform_display: string;
+  platform: string; // e.g. "careercentra"
+  platform_display: string; // e.g. "careercentra.icentra.com"
   purchase_mode: PurchaseMode;
   purchase_mode_display: string;
   summary: string;
   pricing_mode: PricingMode;
   pricing_mode_display: string;
-  base_price_usd: string;
+  base_price_usd: string; // decimal serialized as string — DO NOT parseFloat for display, keep as string until formatting
   base_price_ngn: string;
-  // effective_price_* mirrors base_price_* on every captured item (no per-listing override seen
-  // yet). default_price/currency are kept here since they're real fields on this endpoint, but
-  // nothing reads them — default_price was confirmed wrong for "usd_only" programs (came back
-  // "0.00"/"NGN" for a real $1500 program), so priceForMode/programDisplayPrice below compute the
-  // display price themselves from pricing_mode + base_price_usd/base_price_ngn instead.
-  effective_price_usd: string;
-  effective_price_ngn: string;
-  default_price: string;
-  currency: string;
   has_pmi_badge: boolean;
   has_pecb_badge: boolean;
   has_icentra_badge: boolean;
+  // Confirmed present on both GET /api/programs/{slug}/ and PATCH/PUT's response by a later doc
+  // dump — the edit form previously had to guess these from has_pmi_badge/has_pecb_badge, which
+  // silently corrupted them (e.g. reset has_icentra_badge to false) on every save.
   certificate_provider: CertificateProvider;
   // Confirmed genuinely distinct from certificate_provider — e.g. a program with
   // certificate_provider "icentra" came back with certification_body "pmi" when has_pmi_badge was
@@ -132,13 +129,28 @@ export interface PublicProgramListing {
   // the list serializer after that. Empty string when unset.
   badge_image_url: string;
   is_bestseller: boolean;
-  next_cohort: string | null; // always null on every captured item so far — shape when set is unconfirmed
+  next_cohort: string | null; // shape when set is unconfirmed — always null/pre-formatted display date on every item captured so far
   is_active: boolean;
   created_at: string;
   updated_at: string;
   // Only present when the request carried X-Partner-Referral for an active partner — see
   // ProgramReferralPricing above.
   referral?: ProgramReferralPricing;
+}
+
+// Confirmed real shape from an actual captured GET /api/programs/ response (paginated: {success,
+// count, total_pages, next, previous, results}, 8 real programs) — every field below was present
+// on every item, so none of them are optional.
+export interface PublicProgramListing extends ProgramSummaryBase {
+  // effective_price_* mirrors base_price_* on every captured item (no per-listing override seen
+  // yet). default_price/currency are kept here since they're real fields on this endpoint, but
+  // nothing reads them — default_price was confirmed wrong for "usd_only" programs (came back
+  // "0.00"/"NGN" for a real $1500 program), so priceForMode/programDisplayPrice below compute the
+  // display price themselves from pricing_mode + base_price_usd/base_price_ngn instead.
+  effective_price_usd: string;
+  effective_price_ngn: string;
+  default_price: string;
+  currency: string;
   // This program's active add-ons, embedded here the same way they're embedded on the program
   // detail payload — so the add-ons catalog page can read them straight off one GET /api/programs/
   // call instead of firing one further (and, as it happens, authenticated-only) request per
@@ -197,45 +209,12 @@ export function programOrCohortPrice(
   return priceForMode(pricingMode, program.base_price_usd, program.base_price_ngn);
 }
 
-// List view — lighter payload, no "outline"
-export interface ProgramListItem {
-  id: number;
-  title: string;
-  slug: string;
-  code: string;
-  program_type: ProgramType;
-  level: ProgramLevel;
-  level_display: string;
-  audience: ProgramAudience;
-  audience_display: string;
-  platform: string; // e.g. "careercentra"
-  platform_display: string; // e.g. "careercentra.icentra.com"
-  purchase_mode: PurchaseMode;
-  purchase_mode_display: string;
-  summary: string;
-  pricing_mode: PricingMode;
-  pricing_mode_display: string;
-  base_price_usd: string; // decimal serialized as string — DO NOT parseFloat for display, keep as string until formatting
-  base_price_ngn: string;
-  has_pmi_badge: boolean;
-  has_pecb_badge: boolean;
-  has_icentra_badge: boolean;
-  // Confirmed present on both GET /api/programs/{slug}/ and PATCH/PUT's response by a later doc
-  // dump — the edit form previously had to guess these from has_pmi_badge/has_pecb_badge, which
-  // silently corrupted them (e.g. reset has_icentra_badge to false) on every save.
-  certificate_provider: CertificateProvider;
-  // Read-only, server-derived — confirmed distinct from certificate_provider (a real create
-  // response had certificate_provider "icentra" but certification_body "pmi", derived from which
-  // accreditation badges were set). Not part of CreateProgramRequest; don't try to write it.
-  certification_body: CertificateProvider;
-  accreditations: ProgramAccreditation[];
-  cover_image_url: string;
-  badge_image_url: string; // see the matching note on PublicProgramListing — empty string when unset
-  is_bestseller: boolean;
-  next_cohort: string | null; // pre-formatted display date, e.g. "25 Sep 2026", or null if none scheduled
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
+// List view — lighter payload, no "outline". Same field set as ProgramSummaryBase; kept as its
+// own named type (rather than a bare alias) since call sites and comments elsewhere refer to
+// "ProgramListItem" specifically, and because its referral field is sourced slightly differently
+// (see the comment below) even though the shape is identical.
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- intentional: see comment above
+export interface ProgramListItem extends ProgramSummaryBase {
   // Confirmed real on GET /api/programs/{slug}/ when X-Partner-Referral matched — but it rides
   // outside the {success, message, data} envelope as a sibling of `data`, not inside it, so
   // getProgram() (lib/api/programs) merges it onto the returned object itself.

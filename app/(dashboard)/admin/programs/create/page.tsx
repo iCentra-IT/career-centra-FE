@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useCreateProgram } from "@/hooks/mutations/programs";
-import { ProgramForm } from "@/components/dashboard/program-form";
+import { ProgramForm } from "@/components/dashboard/programs/program-form";
 
 const CreateProgramPage = () => {
   const router = useRouter();

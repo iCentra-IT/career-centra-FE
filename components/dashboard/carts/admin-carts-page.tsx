@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAdminCarts } from "@/hooks/queries/admin-carts";
-import { AdminCartModal } from "@/components/dashboard/admin-cart-modal";
+import { AdminCartModal } from "@/components/dashboard/carts/admin-cart-modal";
 import { Pagination } from "@/components/ui/pagination";
 import { TableSkeletonRows } from "@/components/ui/skeleton";
 import { ActionsMenu } from "@/components/ui/actions-menu";

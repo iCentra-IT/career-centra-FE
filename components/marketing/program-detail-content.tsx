@@ -18,7 +18,7 @@ import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import { EnrolButton } from "@/components/marketing/enrol-button";
 import { WaitlistJoinButton } from "@/components/marketing/waitlist-join-button";
 import { AddToCartButton } from "@/components/marketing/add-to-cart-button";
-import { CareerPathProgramCard } from "@/components/marketing/career-path-program-card";
+import { ProgramCard } from "@/components/marketing/program-card";
 import { ReviewVideo } from "@/components/marketing/review-video";
 import { ProgramTestimonials } from "@/components/marketing/program-testimonials";
 import {
@@ -680,7 +680,7 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
             </h2>
             <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {relatedPrograms.slice(0, 4).map((related) => (
-                <CareerPathProgramCard key={related.id} program={related} buttonTone="blue" />
+                <ProgramCard key={related.id} program={related} buttonTone="blue" />
               ))}
             </div>
           </section>

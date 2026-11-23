@@ -40,24 +40,6 @@ function WhatsAppIcon() {
   );
 }
 
-// const SUPPORT_TYPES = [
-//   {
-//     title: "Individual Learning Support",
-//     description: "Get help selecting the right certification track and learning pathway.",
-//     audienceType: "individual" as const,
-//   },
-//   {
-//     title: "Enterprise Learning Consultation",
-//     description: "Discuss workforce capability, corporate programs, and enterprise learning solutions.",
-//     audienceType: "corporate" as const,
-//   },
-//   {
-//     title: "Executive Programs Advisory",
-//     description: "Learn more about leadership and executive learning opportunities.",
-//     audienceType: "individual" as const,
-//   },
-// ];
-
 const inquirySchema = z.object({
   name: z.string().min(1, "Full name is required"),
   email: z.string().min(1, "Email is required").email("Enter a valid email address"),

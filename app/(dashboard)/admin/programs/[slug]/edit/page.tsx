@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useProgram } from "@/hooks/queries/programs";
 import { usePatchProgram } from "@/hooks/mutations/programs";
-import { ProgramForm, EMPTY_CERTIFICATION } from "@/components/dashboard/program-form";
+import { ProgramForm, EMPTY_CERTIFICATION } from "@/components/dashboard/programs/program-form";
 import { FormSkeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useProgramAddons } from "@/hooks/queries/addons";

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ProfileTab } from "@/components/dashboard/profile/profile-tab";
 import { SecurityTab } from "@/components/dashboard/profile/security-tab";
-import { FacilitatorProfileEditor } from "@/components/dashboard/facilitator-profile-editor";
+import { FacilitatorProfileEditor } from "@/components/dashboard/facilitators/facilitator-profile-editor";
 
 const TABS = [
   { key: "profile", label: "Profile", href: "/facilitators/settings/profile" },

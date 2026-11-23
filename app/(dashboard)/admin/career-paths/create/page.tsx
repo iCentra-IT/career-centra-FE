@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useCreateCareerPath } from "@/hooks/mutations/career-paths";
-import { CareerPathForm } from "@/components/dashboard/career-path-form";
+import { CareerPathForm } from "@/components/dashboard/career-paths/career-path-form";
 
 const CreateCareerPathPage = () => {
   const router = useRouter();

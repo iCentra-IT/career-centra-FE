@@ -1,5 +1,5 @@
 // lib/api/enrollments/use-admin-enrollments.ts
-import { getAdminEnrollments } from "@/lib/api/enrolment";
+import { getAdminEnrollments } from "@/lib/api/enrollment";
 import { queryKeys } from "@/lib/api/query-keys";
 import { useQuery } from "@tanstack/react-query";
 

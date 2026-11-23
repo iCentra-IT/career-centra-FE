@@ -1,12 +1,16 @@
 import Link from "next/link";
-import { PublicProgramListing, programOrCohortPrice } from "@/types/programs";
+import { ProgramSummaryBase, programOrCohortPrice } from "@/types/programs";
 import type { Cohort } from "@/types/cohort";
 import { displayTitle, formatShortDate } from "@/lib/format";
 import { BadgeIcon } from "@/components/ui/badge-icon";
 import { ReferralPrice } from "@/components/marketing/referral-price";
 
+// Shared by every program-card usage — the public catalog (PublicProgramListing), career-path
+// listings (ProgramListItem), and anywhere else a program summary is rendered as a card. Both of
+// those types extend ProgramSummaryBase, and this component never reads the fields where they
+// differ (effective_price_*, default_price, currency, addons), so it only needs the base.
 interface ProgramCardProps {
-  program: PublicProgramListing;
+  program: ProgramSummaryBase;
   buttonTone?: "cyan" | "blue";
   // GET /api/programs/ doesn't embed cohorts itself (confirmed by a runtime crash on
   // program.cohorts — see types/programs.ts), so the caller fetches /api/cohorts/ separately and
@@ -27,14 +31,7 @@ export function ProgramCard({ program, buttonTone = "cyan", cohort }: ProgramCar
   const price = programOrCohortPrice(program.pricing_mode, program, cohort);
 
   return (
-    <div
-      className="relative flex flex-col justify-between overflow-hidden rounded-2xl transition duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-main/20 bg-linear-to-br from-main to-deep-blue bg-cover bg-center p-5 text-white"
-      // style={
-      //   program.cover_image_url
-      //     ? { backgroundImage: `url("${program.cover_image_url}")` }
-      //     : undefined
-      // }
-    >
+    <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl transition duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-main/20 bg-linear-to-br from-main to-deep-blue bg-cover bg-center p-5 text-white">
       {/* When a cover image is set it sits behind this same gradient, tinted rather than solid so
           the photo actually reads through it while the card text stays legible; with no image the
           gradient alone fills the card, same as before. */}

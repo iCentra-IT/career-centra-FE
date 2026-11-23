@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useAdminLearners } from "@/hooks/queries/admin-learners";
 import { useAllAdminCarts } from "@/hooks/queries/admin-carts";
 import { exportAdminLearners } from "@/lib/api/admin-users";
-import { AdminCartModal } from "@/components/dashboard/admin-cart-modal";
+import { AdminCartModal } from "@/components/dashboard/carts/admin-cart-modal";
 import { EmptyTableState } from "@/components/ui/empty-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TableSkeleton } from "@/components/ui/skeleton";

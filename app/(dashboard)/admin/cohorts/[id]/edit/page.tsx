@@ -13,8 +13,8 @@ import { useApprovedFacilitators } from "@/hooks/queries/facilitator-profiles";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FormSkeleton } from "@/components/ui/skeleton";
-import { CohortSessionsManager } from "@/components/dashboard/cohort-sessions-manager";
-import { CohortAddonOverrides } from "@/components/dashboard/cohort-addon-overrides";
+import { CohortSessionsManager } from "@/components/dashboard/cohorts/cohort-sessions-manager";
+import { CohortAddonOverrides } from "@/components/dashboard/cohorts/cohort-addon-overrides";
 
 const DELIVERY_MODE_OPTIONS = [
   { value: "online", label: "Live Online" },

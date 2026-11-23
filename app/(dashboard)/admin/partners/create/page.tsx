@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useOnboardReferralPartner } from "@/hooks/mutations/referral-partner";
-import { ReferralPartnerOnboardForm } from "@/components/dashboard/referral-partner-onboard-form";
+import { ReferralPartnerOnboardForm } from "@/components/dashboard/referral-partners/referral-partner-onboard-form";
 
 const CreateReferralPartnerPage = () => {
   const router = useRouter();

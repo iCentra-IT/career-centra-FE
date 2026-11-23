@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useCoupon } from "@/hooks/queries/coupon";
 import { usePatchCoupon } from "@/hooks/mutations/coupon";
-import { CouponForm } from "@/components/dashboard/coupon-form";
+import { CouponForm } from "@/components/dashboard/coupons/coupon-form";
 import { FormSkeleton } from "@/components/ui/skeleton";
 
 const EditCouponPage = () => {

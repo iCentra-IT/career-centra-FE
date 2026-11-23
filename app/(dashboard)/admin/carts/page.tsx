@@ -1,6 +1,6 @@
 "use client";
 
-import { AdminCartsPage } from "@/components/dashboard/admin-carts-page";
+import { AdminCartsPage } from "@/components/dashboard/carts/admin-carts-page";
 
 export default function CartsRoute() {
   return <AdminCartsPage />;

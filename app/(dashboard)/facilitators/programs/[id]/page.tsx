@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useFacilitatorProgramDetail } from "@/hooks/queries/facilitator-dashboard";
-import { FacilitatorSessionCard } from "@/components/dashboard/facilitator-session-card";
+import { FacilitatorSessionCard } from "@/components/dashboard/facilitators/facilitator-session-card";
 import { formatShortDate } from "@/lib/format";
 import { DetailPageSkeleton } from "@/components/ui/skeleton";
 

@@ -1,4 +1,4 @@
-import { verifyCheckout, initiateCheckout } from "@/lib/api/enrolment";
+import { verifyCheckout, initiateCheckout } from "@/lib/api/enrollment";
 import { queryKeys } from "@/lib/api/query-keys";
 import { NormalizedError } from "@/types/api";
 import { CheckoutVerifyResponse, CheckoutVerifyRequest, CheckoutInitiateResponse, CheckoutInitiateRequest } from "@/types/enrollment";

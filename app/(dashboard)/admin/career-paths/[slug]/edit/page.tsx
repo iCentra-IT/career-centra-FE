@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useCareerPath } from "@/hooks/queries/career-paths";
 import { usePatchCareerPath } from "@/hooks/mutations/career-paths";
-import { CareerPathForm } from "@/components/dashboard/career-path-form";
+import { CareerPathForm } from "@/components/dashboard/career-paths/career-path-form";
 import { FormSkeleton } from "@/components/ui/skeleton";
 
 const EditCareerPathPage = () => {

@@ -2,7 +2,7 @@
 
 import { useAuthStore } from "@/lib/store/authStore";
 import { useFacilitatorDashboard } from "@/hooks/queries/facilitator-dashboard";
-import { FacilitatorSessionCard } from "@/components/dashboard/facilitator-session-card";
+import { FacilitatorSessionCard } from "@/components/dashboard/facilitators/facilitator-session-card";
 import { formatOrdinalDateTime } from "@/lib/format";
 import { StatCard } from "@/components/ui/stat-card";
 import { Card, EmptyState, HeroBanner, HeroButton, greetingFor } from "@/components/dashboard/dashboard-kit";

@@ -1,7 +1,7 @@
 // lib/api/auth/use-update-me.ts
 import { updateProfile, patchProfile } from "@/lib/api/auth";
 import { queryKeys } from "@/lib/api/query-keys";
-import { updateStudentProfile, patchStudentProfile, setCurrencyPreference } from "@/lib/api/student";
+import { updateStudentProfile, patchStudentProfile, setCurrencyPreference } from "@/lib/api/students";
 import { NormalizedError } from "@/types/api";
 import {
   UpdateProfileResponse,

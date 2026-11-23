@@ -1,5 +1,5 @@
 // lib/api/enrollments/use-enrollments.ts
-import { getEnrollment, getEnrollmentReceipt, getEnrollments } from '@/lib/api/enrolment';
+import { getEnrollment, getEnrollmentReceipt, getEnrollments } from '@/lib/api/enrollment';
 import { queryKeys } from '@/lib/api/query-keys';
 import { useQuery } from '@tanstack/react-query';
 

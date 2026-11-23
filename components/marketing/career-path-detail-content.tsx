@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCareerPath } from "@/hooks/queries/career-paths";
 import { useCohorts } from "@/hooks/queries/cohort";
 import { nextOpenCohortForProgram } from "@/types/cohort";
-import { CareerPathProgramCard } from "@/components/marketing/career-path-program-card";
+import { ProgramCard } from "@/components/marketing/program-card";
 import { ReviewVideo } from "@/components/marketing/review-video";
 import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import { displayTitle } from "@/lib/format";
@@ -207,7 +207,7 @@ export function CareerPathDetailContent({ slug }: { slug: string }) {
               <p className="text-sm text-gray-400">No programs linked to this track yet.</p>
             )}
             {visiblePrograms.map((program) => (
-              <CareerPathProgramCard
+              <ProgramCard
                 key={program.id}
                 program={program}
                 buttonTone="blue"

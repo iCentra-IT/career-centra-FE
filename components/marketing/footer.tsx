@@ -8,16 +8,17 @@ const PROGRAM_LINKS = [
   { label: "Agile & Product", href: `/programs?track=${encodeURIComponent(PATHWAY_CATEGORIES[1].programType)}` },
   { label: "Cybersecurity & Risk", href: `/programs?track=${encodeURIComponent(PATHWAY_CATEGORIES[2].programType)}` },
   { label: "AI & Digital Transformation", href: `/programs?track=${encodeURIComponent(PATHWAY_CATEGORIES[3].programType)}` },
-  // { label: "Executive Programs", href: "/programs" },
 ];
 
-// No dedicated solutions pages exist yet — these route to Contact rather than a dead link.
+// No dedicated solutions pages exist yet on this site — these route out to iCentra's main
+// learning platform instead. Must be a bare absolute URL (no leading "/"): a leading slash in
+// front of a full URL made next/link treat it as an internal path, producing a broken
+// "careercentra.../https://learning.icentra.com/" navigation instead of actually leaving the site.
 const SOLUTION_LINKS = [
-  { label: "Workforce Capability Partnerships™", href: "/https://learning.icentra.com/" },
-  { label: "Corporate Training", href: "/https://learning.icentra.com/" },
-  { label: "Enterprise Certification", href: "/https://learning.icentra.com/" },
-  { label: "Leadership Development", href: "/https://learning.icentra.com/" },
-  // { label: "Terms and Conditions", href: "/terms" },
+  { label: "Workforce Capability Partnerships™", href: "https://learning.icentra.com/" },
+  { label: "Corporate Training", href: "https://learning.icentra.com/" },
+  { label: "Enterprise Certification", href: "https://learning.icentra.com/" },
+  { label: "Leadership Development", href: "https://learning.icentra.com/" },
 ];
 
 const COMPANY_LINKS = [

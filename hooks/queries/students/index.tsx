@@ -1,7 +1,7 @@
 // lib/api/students/use-student-profile.ts
 import { getProfile } from "@/lib/api/auth";
 import { queryKeys } from "@/lib/api/query-keys";
-import { getCourseResources, getPurchaseHistory, getStudentCertificates, getStudentCourses, getStudentDashboard, getStudentEnrollments, getStudentProfile, getStudentSchedule } from "@/lib/api/student";
+import { getCourseResources, getPurchaseHistory, getStudentCertificates, getStudentCourses, getStudentDashboard, getStudentEnrollments, getStudentProfile, getStudentSchedule } from "@/lib/api/students";
 import { useAuthStore } from "@/lib/store/authStore";
 import { useQuery } from "@tanstack/react-query";
 
