@@ -109,6 +109,25 @@ const nextConfig: NextConfig = {
   //     },
   //   ];
   // },
+
+  // The program listing/detail route was misspelled "/programms" (extra m) until this pass — now
+  // fixed to "/programs" everywhere internally, but the old spelling may already be indexed by
+  // search engines, bookmarked, or used in live ad campaigns (e.g. the CAPM Meta ads), so a 301
+  // here keeps those working instead of 404ing.
+  async redirects() {
+    return [
+      {
+        source: "/programms",
+        destination: "/programs",
+        permanent: true,
+      },
+      {
+        source: "/programms/:slug",
+        destination: "/programs/:slug",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -180,7 +180,7 @@ const WhyCareerCentraPage = () => (
       <CtaBand
         title="Ready?"
         description="Browse our full program catalogue and find the certification that fits your next career move."
-        primary={{ label: "Browse Programs", href: "/programms" }}
+        primary={{ label: "Browse Programs", href: "/programs" }}
         secondary={{ label: "Speak with an Advisor", href: "/contact" }}
       />
     </div>

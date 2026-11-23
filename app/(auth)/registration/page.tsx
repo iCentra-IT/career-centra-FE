@@ -315,7 +315,7 @@ const RegistrationPage = () => {
 
       <p className="mt-6 text-center text-xs text-gray-400">
         By clicking sign in, you agree to our{" "}
-        <span className="font-medium text-secondary">Terms and Condition</span> and{" "}
+        <span className="font-medium text-secondary">Terms and Conditions</span> and{" "}
         <span className="font-medium text-secondary">Privacy Statement</span>
       </p>
     </div>

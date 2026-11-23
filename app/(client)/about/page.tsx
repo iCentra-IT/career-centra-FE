@@ -299,7 +299,7 @@ const AboutPage = () => (
       <CtaBand
         title="Ready to Start?"
         description="Browse our programs and find the certification that fits where you are going — not just where you are."
-        primary={{ label: "Browse Programs", href: "/programms" }}
+        primary={{ label: "Browse Programs", href: "/programs" }}
         secondary={{ label: "Speak with an Advisor", href: "/contact" }}
       />
     </div>

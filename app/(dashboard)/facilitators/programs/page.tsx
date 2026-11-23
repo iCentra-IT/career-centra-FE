@@ -46,7 +46,7 @@ const FacilitatorProgramsPage = () => {
                 <div>
                   <dt className="text-sm text-gray-400">Enrolled</dt>
                   <dd className="mt-1 text-sm font-semibold text-gray-900">
-                    {program.enrolled_count} learners
+                    {program.enrolled_count} learner{program.enrolled_count === 1 ? "" : "s"}
                   </dd>
                 </div>
                 <div>

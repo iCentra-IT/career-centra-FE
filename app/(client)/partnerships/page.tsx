@@ -167,7 +167,7 @@ const PartnershipsPage = () => (
       <CtaBand
         title="Find Your Certification"
         description="Browse programs by discipline and certification track. Every program on CareerCentra is backed by formal authorization from the body that issues the credential you are working toward."
-        primary={{ label: "Browse Programs", href: "/programms" }}
+        primary={{ label: "Browse Programs", href: "/programs" }}
         secondary={{ label: "Have a Question?", href: "/contact" }}
       />
     </div>

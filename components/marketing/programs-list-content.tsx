@@ -346,7 +346,7 @@ function ProgramsPageContent() {
         {!isLoading && totalCount > 0 && (
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm text-gray-400">
-              Showing {pageItems.length} of {totalCount} programs
+              Showing {pageItems.length} of {totalCount} program{totalCount === 1 ? "" : "s"}
             </p>
             <Pagination
               page={page}

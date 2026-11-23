@@ -134,7 +134,7 @@ export function AddonCard({
         </div>
         <div className="mt-3">{addToCartButton}</div>
         <Link
-          href={`/programms/${program.slug}`}
+          href={`/programs/${program.slug}`}
           className="mt-3 block text-center text-xs font-medium text-secondary hover:underline"
         >
           View full program page

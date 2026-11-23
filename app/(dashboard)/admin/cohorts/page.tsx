@@ -193,7 +193,7 @@ const AdminCohortsPage = () => {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by Cohorts"
+            placeholder="Search by Cohort"
             className="w-full rounded-md border border-gray-200 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-secondary focus:ring-1 focus:ring-secondary"
           />
         </div>

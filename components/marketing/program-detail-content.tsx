@@ -353,7 +353,7 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
                     currency={price.currency}
                     className="w-full rounded-md bg-main px-4 py-3 text-center text-sm font-semibold text-white hover:bg-deep-blue disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Enrol Now
+                    Enroll Now
                   </EnrolButton>
                   {currentCohort && <AddToCartButton item={cartItemFor(currentCohort)} />}
                 </>
@@ -469,7 +469,7 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
                           <span className="text-sm font-medium text-gray-900">{module.title}</span>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="text-xs text-gray-400">{module.lesson_count} lessons</span>
+                          <span className="text-xs text-gray-400">{module.lesson_count} lesson{module.lesson_count === 1 ? "" : "s"}</span>
                           <PlusMinusIcon open={open} />
                         </div>
                       </button>

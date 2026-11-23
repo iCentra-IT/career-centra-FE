@@ -207,7 +207,7 @@ export default function PrivacyPage() {
               />
 
               <SubHeading>F. Learning and Course Enrollment Data</SubHeading>
-              <p>When you enrol in programs and courses:</p>
+              <p>When you enroll in programs and courses:</p>
               <List
                 items={[
                   "Program and Course Selections",

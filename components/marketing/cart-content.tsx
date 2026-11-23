@@ -93,7 +93,7 @@ function EmptyCart() {
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/programms"
+              href="/programs"
               className="inline-flex items-center justify-center rounded-md bg-main px-6 py-3 text-sm font-medium text-white transition hover:bg-deep-blue"
             >
               Browse programs
@@ -177,7 +177,7 @@ function GuestItemCard({
           Next cohort - {formatShortDate(item.cohortStartsOn)}
         </p>
         <Link
-          href={`/programms/${item.slug}`}
+          href={`/programs/${item.slug}`}
           className="mt-3 flex items-center justify-center gap-1 rounded-full bg-glass px-4 py-2.5 text-sm font-medium text-deep-blue hover:opacity-90"
         >
           Learn More →
@@ -511,7 +511,7 @@ function ServerItemCard({
           {line.amount != null ? formatCurrency(line.amount, currency) : "—"}
         </span>
         <Link
-          href={`/programms/${line.program.slug}`}
+          href={`/programs/${line.program.slug}`}
           className="rounded-full bg-glass px-4 py-2 text-sm font-medium text-deep-blue hover:opacity-90 w-full text-center"
         >
           Learn More →

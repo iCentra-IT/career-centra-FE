@@ -154,7 +154,7 @@ export function CrmDashboardPage() {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-gray-900">{c.subject}</p>
                       <p className="text-xs text-gray-400">
-                        {c.sent_at ? formatOrdinalDateTime(c.sent_at) : "Not sent"} · {c.recipient_count} recipients
+                        {c.sent_at ? formatOrdinalDateTime(c.sent_at) : "Not sent"} · {c.recipient_count} recipient{c.recipient_count === 1 ? "" : "s"}
                       </p>
                     </div>
                     <StatusBadge label={c.status} tone={campaignTone(c.status)} />
@@ -272,7 +272,7 @@ export function CrmDashboardPage() {
                 {ref.top_referral_partners.map((p) => (
                   <li key={p.id} className="flex items-center justify-between py-2 text-sm">
                     <span className="text-gray-900">{p.name}</span>
-                    <span className="text-gray-500">{p.uses_count} uses</span>
+                    <span className="text-gray-500">{p.uses_count} use{p.uses_count === 1 ? "" : "s"}</span>
                   </li>
                 ))}
               </ul>

@@ -4,11 +4,11 @@ import { PATHWAY_CATEGORIES } from "@/lib/pathways";
 import { NewsletterForm } from "@/components/marketing/newsletter-form";
 
 const PROGRAM_LINKS = [
-  { label: "Project Management", href: `/programms?track=${encodeURIComponent(PATHWAY_CATEGORIES[0].programType)}` },
-  { label: "Agile & Product", href: `/programms?track=${encodeURIComponent(PATHWAY_CATEGORIES[1].programType)}` },
-  { label: "Cybersecurity & Risk", href: `/programms?track=${encodeURIComponent(PATHWAY_CATEGORIES[2].programType)}` },
-  { label: "AI & Digital Transformation", href: `/programms?track=${encodeURIComponent(PATHWAY_CATEGORIES[3].programType)}` },
-  // { label: "Executive Programs", href: "/programms" },
+  { label: "Project Management", href: `/programs?track=${encodeURIComponent(PATHWAY_CATEGORIES[0].programType)}` },
+  { label: "Agile & Product", href: `/programs?track=${encodeURIComponent(PATHWAY_CATEGORIES[1].programType)}` },
+  { label: "Cybersecurity & Risk", href: `/programs?track=${encodeURIComponent(PATHWAY_CATEGORIES[2].programType)}` },
+  { label: "AI & Digital Transformation", href: `/programs?track=${encodeURIComponent(PATHWAY_CATEGORIES[3].programType)}` },
+  // { label: "Executive Programs", href: "/programs" },
 ];
 
 // No dedicated solutions pages exist yet — these route to Contact rather than a dead link.

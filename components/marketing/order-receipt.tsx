@@ -91,7 +91,7 @@ export function OrderReceipt({ orderId }: { orderId: number }) {
             >
               <div className="min-w-0">
                 <Link
-                  href={`/programms/${item.program.slug}`}
+                  href={`/programs/${item.program.slug}`}
                   className="text-sm font-semibold text-gray-900 hover:text-main"
                 >
                   {displayTitle(item.program.title)}
@@ -154,7 +154,7 @@ export function OrderReceipt({ orderId }: { orderId: number }) {
           Go to My Enrolments
         </Link>
         <Link
-          href="/programms"
+          href="/programs"
           className="rounded-md border border-gray-200 px-6 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
         >
           Browse more courses

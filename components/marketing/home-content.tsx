@@ -239,7 +239,7 @@ const PATHWAY_ICONS = [BriefcaseIcon, LayersIcon, ShieldIcon, SparkleIcon];
 const PROCESS_STEPS = [
   "Choose a career track",
   "Review your recommended pathway",
-  "Enrol in a program",
+  "Enroll in a program",
   "Earn certifications and advance",
 ];
 
@@ -580,7 +580,7 @@ export function HomeContent() {
             </h2>
           </div>
           <Link
-            href="/programms"
+            href="/programs"
             className="hidden rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:inline-flex"
           >
             View All Programs

@@ -91,7 +91,7 @@ export function CareerPathProgramCard({ program, buttonTone = "cyan", cohort }: 
           </p>
         )}
         <Link
-          href={`/programms/${program.slug}`}
+          href={`/programs/${program.slug}`}
           className={`mt-3 flex items-center justify-center gap-1 rounded-full px-4 py-2.5 text-sm font-medium hover:opacity-90 ${buttonClass}`}
         >
           Learn More →

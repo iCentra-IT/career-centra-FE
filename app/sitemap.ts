@@ -7,7 +7,7 @@ const SITE_URL = "https://careercentra.icentra.com";
 
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
-  { path: "/programms", priority: 0.9, changeFrequency: "daily" },
+  { path: "/programs", priority: 0.9, changeFrequency: "daily" },
   { path: "/career-paths", priority: 0.9, changeFrequency: "weekly" },
   { path: "/blog", priority: 0.8, changeFrequency: "daily" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
@@ -43,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     safeUrls(
       async () => (await getPrograms({ page_size: 200 })).results,
       (program) => ({
-        url: `${SITE_URL}/programms/${program.slug}`,
+        url: `${SITE_URL}/programs/${program.slug}`,
         lastModified: new Date(),
         changeFrequency: "weekly",
         priority: 0.8,

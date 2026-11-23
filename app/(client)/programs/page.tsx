@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "Programs",
   description:
     "Browse CareerCentra's full catalogue of certification programs — project management, agile, cybersecurity, AI and digital transformation courses with live cohorts.",
-  alternates: { canonical: "/programms" },
+  alternates: { canonical: "/programs" },
 };
 
 export default function ProgramsPage() {

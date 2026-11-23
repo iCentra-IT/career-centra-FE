@@ -50,7 +50,7 @@ export function PartnerPageContent({ slug }: { slug: string }) {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
-            href="/programms"
+            href="/programs"
             className="rounded-full bg-main px-6 py-3 text-sm font-medium text-white hover:bg-deep-blue"
           >
             Browse All Programs →

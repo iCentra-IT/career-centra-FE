@@ -124,7 +124,7 @@ const AdminProgramsPage = () => {
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <Link
-                        href={`/programms/${program.slug}`}
+                        href={`/programs/${program.slug}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-gray-400 hover:text-gray-600"

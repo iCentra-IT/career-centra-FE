@@ -64,7 +64,7 @@ export function SiteSearch({ className }: { className?: string }) {
               {matchedPrograms.map((p) => (
                 <Link
                   key={p.id}
-                  href={`/programms/${p.slug}`}
+                  href={`/programs/${p.slug}`}
                   onClick={() => setOpen(false)}
                   className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
                 >
