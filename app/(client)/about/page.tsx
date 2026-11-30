@@ -4,16 +4,24 @@ import type { Metadata } from "next";
 import { CheckIcon, CtaBand, InfoHero, SectionIntro } from "@/components/marketing/info-page";
 import { PARTNERS } from "@/lib/partners";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
+import { yearsOfExperience } from "@/lib/years-of-experience";
+
+// This page is statically rendered, so the computed figure below only refreshes when the page is
+// regenerated — daily (86400s) is far more often than the once-a-year change actually needs.
+// Must be a literal number, not an expression — Next.js statically analyzes this export and
+// rejects anything it can't evaluate without running the module (confirmed: `60 * 60 * 24` fails
+// the build with "Invalid segment configuration export detected").
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: "About CareerCentra",
   description:
-    "CareerCentra is an iCentra brand with 16+ years of enterprise transformation experience, delivering PMI, PECB and Microsoft-authorized training across 3 continents.",
+    `CareerCentra is an iCentra brand with ${yearsOfExperience()}+ years of enterprise transformation experience, delivering PMI, PECB and Microsoft-authorized training across 3 continents.`,
   alternates: { canonical: "/about" },
 };
 
 const STATS = [
-  { value: "16+", label: "Years of Learning & Transformation Experience" },
+  { value: `${yearsOfExperience()}+`, label: "Years of Learning & Transformation Experience" },
   { value: "10,000+", label: "Professionals Trained" },
   { value: "3", label: "Continents — Africa, Europe & North America" },
 ];
@@ -99,7 +107,7 @@ const ICENTRA_POINTS = [
     body: "Authorized to deliver training aligned to Microsoft certification pathways.",
   },
   {
-    title: "16+ Years of Delivery",
+    title: `${yearsOfExperience()}+ Years of Delivery`,
     body: "Not a new brand learning how to train people. A proven methodology developed through thousands of professionals trained across Africa, the UK, and the US.",
   },
 ];
@@ -129,7 +137,7 @@ const AboutPage = () => (
       <div>
         <SectionIntro
           eyebrow="What is CareerCentra"
-          title="Built for Career Advancement. Backed by 16 Years of Expertise."
+          title={`Built for Career Advancement. Backed by ${yearsOfExperience()} Years of Expertise.`}
         />
         <Reveal delay={0.1} className="mt-5 flex flex-col gap-4 text-sm leading-relaxed text-gray-600">
           <p>
@@ -141,8 +149,8 @@ const AboutPage = () => (
           </p>
           <p>
             CareerCentra is an iCentra Brand. iCentra is a global technology and business company
-            with over 16 years of enterprise transformation experience across Africa, Europe, and
-            North America. Every program on CareerCentra is built on iCentra&apos;s proven delivery
+            with over {yearsOfExperience()} years of enterprise transformation experience across
+            Africa, Europe, and North America. Every program on CareerCentra is built on iCentra&apos;s proven delivery
             methodology and backed by iCentra&apos;s status as a PMI and PECB Authorized Training
             Partner.
           </p>

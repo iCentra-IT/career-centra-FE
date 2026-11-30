@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import { CheckIcon, CtaBand, InfoHero, SectionIntro } from "@/components/marketing/info-page";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
+import { yearsOfExperience } from "@/lib/years-of-experience";
+
+// This page is statically rendered, so the computed figure below only refreshes when the page is
+// regenerated — daily (86400s) is far more often than the once-a-year change actually needs.
+// Must be a literal number, not an expression — Next.js statically analyzes this export and
+// rejects anything it can't evaluate without running the module (confirmed: `60 * 60 * 24` fails
+// the build with "Invalid segment configuration export detected").
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: "Why CareerCentra",
@@ -31,7 +39,7 @@ const REASONS = [
     body: "Instructor-led virtual cohorts run on schedules that work around full-time roles. Self-paced options are available for professionals who need to move at their own speed. Payment installments are available across all three markets because the investment in your career should not require a single lump-sum decision.",
   },
   {
-    title: "Built on 16 Years of Enterprise Expertise.",
+    title: `Built on ${yearsOfExperience()} Years of Enterprise Expertise.`,
     body: "CareerCentra is an iCentra Brand. iCentra has been building workforce capability for organizations — governments, financial institutions, energy companies — since 2009. The methodology behind every CareerCentra program is the same one that has trained over 10,000 professionals and supported transformation programs across three continents. This is not a startup figuring out how to train people.",
   },
 ];
@@ -74,7 +82,7 @@ const COMPARISON = [
   },
   {
     topic: "Track Record",
-    us: "16+ years · 10,000+ professionals trained",
+    us: `${yearsOfExperience()}+ years · 10,000+ professionals trained`,
     them: "New or volume-focused",
   },
 ];

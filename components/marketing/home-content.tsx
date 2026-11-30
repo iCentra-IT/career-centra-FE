@@ -15,6 +15,7 @@ import { Reveal, staggerDelay } from "@/components/motion/reveal";
 import { TestimonialCard } from "@/components/marketing/testimonial-card";
 import { AutoScrollRow } from "@/components/marketing/auto-scroll-row";
 import { usePublicProgramReviews } from "@/hooks/queries/testimonials";
+import { yearsOfExperience } from "@/lib/years-of-experience";
 // Blog temporarily hidden site-wide — see the matching note in components/marketing/header.tsx.
 // BlogPostCard/useBlogLanding were used for a "From the Blog" section here; re-add both imports
 // along with the section further down to bring it back.
@@ -294,7 +295,7 @@ const REASONS = [
 ];
 
 const IMPACT_STATS = [
-  { value: "16+ Years", label: "Transformation & Capability Experience", icon: ClockIcon },
+  { value: `${yearsOfExperience()}+ Years`, label: "Transformation & Capability Experience", icon: ClockIcon },
   { value: "3 Continents", label: "Global Presence Across Africa, Europe & North America", icon: GlobeIcon },
   { value: "10,000+", label: "Professionals Trained", icon: UsersIcon },
 ];
@@ -397,7 +398,7 @@ export function HomeContent() {
                 CareerCentra · An iCentra Brand
               </p>
               <h2 className="mt-2 text-3xl font-semibold text-gray-900">
-                Built for Career Advancement. Backed by 16 Years of Expertise.
+                Built for Career Advancement. Backed by {yearsOfExperience()} Years of Expertise.
               </h2>
               <p className="mt-3 max-w-xl text-sm text-gray-600">
                 The career advancement platform for professionals who want structured programs and
