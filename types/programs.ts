@@ -233,7 +233,6 @@ export function programOrCohortPrice(
 // own named type (rather than a bare alias) since call sites and comments elsewhere refer to
 // "ProgramListItem" specifically, and because its referral field is sourced slightly differently
 // (see the comment below) even though the shape is identical.
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- intentional: see comment above
 export interface ProgramListItem extends ProgramSummaryBase {
   // Confirmed real on GET /api/programs/{slug}/ when X-Partner-Referral matched — but it rides
   // outside the {success, message, data} envelope as a sibling of `data`, not inside it, so
