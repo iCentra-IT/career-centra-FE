@@ -29,6 +29,7 @@ const NAV_ITEMS = [
   { label: "Carts", href: "/admin/carts", icon: <CouponsIcon /> },
   { label: "Users", href: "/admin/users", icon: <ProfileIcon /> },
   { label: "Coupons", href: "/admin/coupons", icon: <CouponsIcon /> },
+  { label: "Automatic Discounts", href: "/admin/automatic-discounts", icon: <TagIcon /> },
   { label: "Referral Partners", href: "/admin/partners", icon: <HandshakeIcon /> },
   { label: "Certificates", href: "/admin/certificates", icon: <CertificatesIcon /> },
   {

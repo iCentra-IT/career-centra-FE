@@ -34,6 +34,11 @@ export const queryKeys = {
     adminDetail: (id: number) => ["coupons", "admin", id] as const,
   },
 
+  automaticDiscounts: {
+    adminAll: ["automatic-discounts", "admin"] as const,
+    adminDetail: (id: number) => ["automatic-discounts", "admin", id] as const,
+  },
+
   enrollments: {
     all: (filters?: Record<string, unknown>) =>
       ["enrollments", filters] as const,
