@@ -61,6 +61,10 @@ export function OrderReceipt({ orderId }: { orderId: number }) {
   }
 
   const discountTotal = parseFloat(order.discount_total) || 0;
+  // discount_total is the combined total (coupon + automatic) — isolate the coupon's own share
+  // so each discount source gets its own summary line, same split as the cart summary.
+  const automaticDiscountTotal = parseFloat(order.automatic_discount_total) || 0;
+  const couponDiscountTotal = discountTotal - automaticDiscountTotal;
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-10">
@@ -122,7 +126,7 @@ export function OrderReceipt({ orderId }: { orderId: number }) {
 
       <div className="mt-4 rounded-2xl border border-gray-100 p-5">
         <div className="flex flex-col gap-2 text-sm">
-          {order.coupon && (
+          {order.coupon && couponDiscountTotal > 0 && (
             <div className="flex items-center justify-between text-green-700">
               <span>
                 Coupon {order.coupon.code}
@@ -130,11 +134,17 @@ export function OrderReceipt({ orderId }: { orderId: number }) {
                   ? ` (${parseFloat(order.coupon.discount_value)}% off)`
                   : ""}
               </span>
-              {discountTotal > 0 && (
-                <span className="font-medium">
-                  −{formatCurrency(order.discount_total, order.currency)}
-                </span>
-              )}
+              <span className="font-medium">
+                −{formatCurrency(couponDiscountTotal.toFixed(2), order.currency)}
+              </span>
+            </div>
+          )}
+          {automaticDiscountTotal > 0 && (
+            <div className="flex items-center justify-between text-green-700">
+              <span>Automatic discount applied</span>
+              <span className="font-medium">
+                −{formatCurrency(order.automatic_discount_total, order.currency)}
+              </span>
             </div>
           )}
           <div className="flex items-center justify-between border-t border-gray-100 pt-2 text-base">

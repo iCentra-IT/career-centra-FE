@@ -54,6 +54,23 @@ export interface ProgramReferralPricing {
   discounted_price: string | null;
 }
 
+// A no-code, admin-configured discount that applies to every visitor pricing this program — no
+// coupon entry or referral link required. Unlike `referral`, this is a plain field inside `data`
+// on both GET /api/programs/ (list) and GET /api/programs/{slug}/ (detail) — the backend only
+// pulls `referral` out as an envelope sibling on the detail endpoint, not this field, so no merge
+// step is needed here (see getProgram() in lib/api/programs). `null` means no active automatic
+// discount applies to this program/currency right now. The backend already suppresses this whenever
+// a referral partner's discount covers the same program (a referral always wins), so a response
+// should never carry both `referral` and `automatic_discount` populated at once — but render
+// referral first regardless, as the authoritative tie-breaker if that ever changes.
+export interface ProgramAutomaticDiscountPricing {
+  discount_type: "percentage" | "fixed_amount" | string;
+  discount_value: string;
+  original_price: string;
+  discount_amount: string;
+  discounted_price: string;
+}
+
 // Confirmed query params for GET /api/programs/ (the public catalog listing).
 export interface ProgramListFilters {
   search?: string;
@@ -136,6 +153,9 @@ export interface ProgramSummaryBase {
   // Only present when the request carried X-Partner-Referral for an active partner — see
   // ProgramReferralPricing above.
   referral?: ProgramReferralPricing;
+  // See ProgramAutomaticDiscountPricing above — null when no automatic discount is active for
+  // this program/currency right now.
+  automatic_discount?: ProgramAutomaticDiscountPricing | null;
 }
 
 // Confirmed real shape from an actual captured GET /api/programs/ response (paginated: {success,
@@ -219,6 +239,9 @@ export interface ProgramListItem extends ProgramSummaryBase {
   // outside the {success, message, data} envelope as a sibling of `data`, not inside it, so
   // getProgram() (lib/api/programs) merges it onto the returned object itself.
   referral?: ProgramReferralPricing;
+  // See ProgramAutomaticDiscountPricing above — unlike `referral`, this one is a plain field
+  // inside `data` on both list and detail, so no merge step is needed.
+  automatic_discount?: ProgramAutomaticDiscountPricing | null;
 }
 
 export interface ProgramPrerequisite {

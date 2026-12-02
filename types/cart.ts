@@ -96,7 +96,12 @@ export interface Cart {
   total_item_count: number; // item_count + standalone_addons.length — matches /api/cart/count/
   subtotal: string; // sum of item amounts, PRE-discount
   subtotal_usd: string | null; // null if any item isn't USD-priced
-  discount_amount: string; // "0.00" if no/invalid coupon
+  discount_amount: string; // "0.00" if no/invalid coupon — includes any automatic_discount_amount below
+  // The slice of discount_amount that came from a no-code automatic discount rather than the
+  // applied coupon (see apps.cart.serializers.CartSerializer on the backend) — "0.00" when none is
+  // active. Lets the cart summary show "Automatic discount applied" as its own line alongside (not
+  // instead of) the coupon discount row, since a multi-item cart can have both at once.
+  automatic_discount_amount: string;
   addon_total: string; // cohort-line add-ons — never discounted by a coupon
   addon_total_usd: string | null;
   standalone_addons: CartStandaloneAddon[]; // add-ons bought with no cohort at all
@@ -157,7 +162,10 @@ export interface CartCheckoutResponse {
   currency: string; // the currency actually charged (a pinned referral can override the request)
   referral: ProgramReferralPricing | null;
   original_total: string; // pre-coupon total in the charged currency
-  discount_amount: string; // original_total - total_amount
+  discount_amount: string; // original_total - total_amount; includes automatic_discount_amount below
+  // The slice of discount_amount that came from a no-code automatic discount rather than the
+  // applied coupon — "0.00" when none applied.
+  automatic_discount_amount: string;
   total_amount: string; // what the gateway actually collects
 }
 
@@ -206,7 +214,11 @@ export interface Order {
   detected_currency: string;
   total_amount: string; // what the buyer pays, post-discount
   total_amount_usd: string | null;
-  discount_total: string; // sum of line discounts
+  discount_total: string; // sum of line discounts (coupon + automatic combined)
+  // The slice of discount_total that came from a no-code automatic discount rather than the
+  // order's coupon — "0.00" when none applied. An item discounted this way still has
+  // original_amount/discount_amount set, just no coupon attributed to it.
+  automatic_discount_total: string;
   coupon: OrderCoupon | null;
   payment_gateway: CheckoutGateway;
   items: OrderItem[];

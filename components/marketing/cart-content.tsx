@@ -573,7 +573,11 @@ function ServerCart() {
     ).values(),
   );
 
-  const discount = parseFloat(cart.discount_amount) || 0;
+  // cart.discount_amount is the combined total (coupon + automatic); split it back into its two
+  // sources here so the summary can show each as its own line — cart.coupon.discount_amount and
+  // cart.automatic_discount_amount are each already scoped to just their own source.
+  const couponDiscount = parseFloat(cart.coupon?.discount_amount ?? "0") || 0;
+  const automaticDiscount = parseFloat(cart.automatic_discount_amount) || 0;
   const couponRejected = !!cart.coupon && !cart.coupon.applied;
 
   const applyCoupon = () => {
@@ -692,13 +696,20 @@ function ServerCart() {
             </span>
           </div>
 
-          {discount > 0 && (
+          {couponDiscount > 0 && (
             <div className="flex items-center justify-between text-green-700">
-              <span>
-                Discount{cart.coupon?.applied ? ` (${cart.coupon.code})` : ""}
-              </span>
+              <span>Discount ({cart.coupon?.code})</span>
               <span className="font-medium">
-                −{formatCurrency(cart.discount_amount, cart.currency)}
+                −{formatCurrency(cart.coupon?.discount_amount ?? "0", cart.currency)}
+              </span>
+            </div>
+          )}
+
+          {automaticDiscount > 0 && (
+            <div className="flex items-center justify-between text-green-700">
+              <span>Automatic discount applied</span>
+              <span className="font-medium">
+                −{formatCurrency(cart.automatic_discount_amount, cart.currency)}
               </span>
             </div>
           )}

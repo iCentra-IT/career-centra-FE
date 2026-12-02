@@ -77,6 +77,7 @@ export function ProgramCard({ program, buttonTone = "cyan", cohort }: ProgramCar
           </p>
           <ReferralPrice
             referral={program.referral}
+            automaticDiscount={program.automatic_discount}
             amount={price.amount}
             currency={price.currency}
             className="text-sm font-semibold text-white"

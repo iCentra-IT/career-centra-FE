@@ -290,6 +290,7 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
           <div className="h-fit rounded-2xl bg-white p-6 text-gray-900">
             <ReferralPrice
               referral={program.referral}
+              automaticDiscount={program.automatic_discount}
               amount={price.amount}
               currency={price.currency}
               className="text-3xl font-bold text-main"
@@ -558,6 +559,7 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
                           <span className="text-gray-400">Price:</span>{" "}
                           <ReferralPrice
                             referral={program.referral}
+                            automaticDiscount={program.automatic_discount}
                             amount={cohortPrice.amount}
                             currency={cohortPrice.currency}
                             className="font-semibold text-main"
@@ -605,6 +607,7 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
                           <td className="px-5 py-4 text-gray-900">
                             <ReferralPrice
                               referral={program.referral}
+                              automaticDiscount={program.automatic_discount}
                               amount={cohortPrice.amount}
                               currency={cohortPrice.currency}
                               className="font-medium text-gray-900"
