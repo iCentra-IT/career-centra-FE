@@ -55,7 +55,7 @@ const EditCohortPage = () => {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, dirtyFields },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
   useEffect(() => {
@@ -72,8 +72,11 @@ const EditCohortPage = () => {
       delivery_mode: cohort.delivery_mode,
       location: cohort.location,
       seat_capacity: cohort.seat_capacity,
-      price_usd: cohort.effective_price_usd,
-      price_ngn: cohort.effective_price_ngn,
+      // Pre-fill from the raw override, not effective_price_* (a derived/live-FX
+      // display value) — otherwise saving the form untouched would persist that
+      // derived value as a permanent override. See types/cohort.ts.
+      price_usd: cohort.price_override_usd ?? "",
+      price_ngn: cohort.price_override_ngn ?? "",
       facilitator_id: matchedFacilitator ? String(matchedFacilitator.id) : "",
     });
   }, [cohort, facilitators, reset]);
@@ -94,8 +97,16 @@ const EditCohortPage = () => {
         delivery_mode: values.delivery_mode,
         location: values.location?.trim() ?? "",
         seat_capacity: values.seat_capacity,
-        ...(priceUsd && { price_override_usd: Number(priceUsd).toFixed(2) }),
-        ...(priceNgn && { price_override_ngn: Number(priceNgn).toFixed(2) }),
+        // Only touch the override on the backend if the admin actually edited the
+        // field — otherwise an untouched save must leave the existing override (or
+        // lack of one) exactly as it was. An emptied field clears the override
+        // (null) rather than silently keeping a stale number.
+        ...(dirtyFields.price_usd && {
+          price_override_usd: priceUsd ? Number(priceUsd).toFixed(2) : null,
+        }),
+        ...(dirtyFields.price_ngn && {
+          price_override_ngn: priceNgn ? Number(priceNgn).toFixed(2) : null,
+        }),
         facilitators: [facilitatorId],
         facilitator_name: facilitator?.full_name ?? "",
       },

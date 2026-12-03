@@ -61,6 +61,13 @@ export interface Cohort {
   is_sold_out: boolean;
   is_nearly_full: boolean;
   is_enrollment_open: boolean;
+  // Raw override fields — null when unset, meaning the program's base price applies.
+  // Distinct from effective_price_* (always a concrete amount, derived/converted
+  // when no override exists): the edit form must pre-fill from these, not from
+  // effective_price_*, or saving an untouched form would persist a derived/live-FX
+  // display value as a permanent override.
+  price_override_usd: string | null;
+  price_override_ngn: string | null;
   effective_price_usd: string;
   effective_price_ngn: string;
   facilitator_name: string;
@@ -108,8 +115,8 @@ export interface CreateCohortRequest {
   // Optional — omit entirely to let the program's own base price apply. Previously the create/edit
   // forms always sent these (defaulting an empty field to "0.00"), which silently made the cohort
   // free instead of falling back to the base price.
-  price_override_usd?: string;
-  price_override_ngn?: string;
+  price_override_usd?: string | null;
+  price_override_ngn?: string | null;
   // Confirmed both sent together by a later payload dump: facilitators links real facilitator
   // profile IDs (array — a cohort can apparently have more than one), while facilitator_name stays
   // the plain display string. Neither is confirmed to be present on the read side (Cohort) yet.
