@@ -12,18 +12,21 @@ import { CardGridSkeleton } from "@/components/ui/skeleton";
 import { Reveal, RevealGroup, RevealItem, staggerDelay } from "@/components/motion/reveal";
 import { trackEvent } from "@/lib/analytics";
 
-// Fixed (not random) scatter so server and client render identical markup — Math.random() here
-// would hydration-mismatch. Purely decorative "snow" texture over the hero, echoing the festive
-// ad creative this page's aesthetic was pulled from without copying it literally.
-const SPARKLES = [
-  { top: "12%", left: "8%", size: 6, opacity: 0.5 },
-  { top: "22%", left: "28%", size: 4, opacity: 0.35 },
-  { top: "8%", left: "48%", size: 5, opacity: 0.4 },
-  { top: "32%", left: "62%", size: 3, opacity: 0.3 },
-  { top: "18%", left: "82%", size: 6, opacity: 0.45 },
-  { top: "48%", left: "15%", size: 3, opacity: 0.3 },
-  { top: "58%", left: "92%", size: 5, opacity: 0.35 },
-  { top: "70%", left: "40%", size: 4, opacity: 0.3 },
+// Fixed (not random) so server and client render identical markup — Math.random() here would
+// hydration-mismatch. Each flake's fall duration/delay vary so they drift at different speeds
+// rather than all falling in lockstep; negative delays start them already mid-fall on load
+// instead of every flake appearing at the top together.
+const SNOWFLAKES = [
+  { left: "6%", size: 5, opacity: 0.55, duration: 11, delay: -2 },
+  { left: "16%", size: 3, opacity: 0.35, duration: 9, delay: -6 },
+  { left: "28%", size: 4, opacity: 0.45, duration: 13, delay: -1 },
+  { left: "40%", size: 3, opacity: 0.3, duration: 10, delay: -8 },
+  { left: "52%", size: 5, opacity: 0.5, duration: 12, delay: -4 },
+  { left: "64%", size: 3, opacity: 0.35, duration: 9, delay: -3 },
+  { left: "76%", size: 4, opacity: 0.4, duration: 14, delay: -7 },
+  { left: "88%", size: 3, opacity: 0.3, duration: 10, delay: -5 },
+  { left: "10%", size: 4, opacity: 0.35, duration: 15, delay: -10 },
+  { left: "82%", size: 5, opacity: 0.5, duration: 11, delay: -9 },
 ];
 
 // Resolves to a plain integer percentage regardless of discount_type — fixed_amount discounts
@@ -108,11 +111,20 @@ function DealsPageContent() {
       <section className="relative overflow-hidden bg-linear-to-br from-main to-deep-blue px-6 pb-20 pt-14 text-white sm:pb-28">
         <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-glass/20 blur-3xl" aria-hidden="true" />
         <div className="absolute -bottom-32 left-0 h-80 w-80 rounded-full bg-secondary/20 blur-3xl" aria-hidden="true" />
-        {SPARKLES.map((s, i) => (
+        {SNOWFLAKES.map((s, i) => (
           <span
             key={i}
-            className="absolute rounded-full bg-white"
-            style={{ top: s.top, left: s.left, width: s.size, height: s.size, opacity: s.opacity }}
+            className="absolute top-0 rounded-full bg-white animate-snowfall motion-reduce:hidden"
+            style={
+              {
+                left: s.left,
+                width: s.size,
+                height: s.size,
+                animationDuration: `${s.duration}s`,
+                animationDelay: `${s.delay}s`,
+                "--flake-opacity": s.opacity,
+              } as React.CSSProperties
+            }
             aria-hidden="true"
           />
         ))}
@@ -150,7 +162,7 @@ function DealsPageContent() {
                 href="#deals"
                 className="rounded-full bg-glass px-6 py-3 text-sm font-semibold text-deep-blue shadow-lg shadow-glass/30 hover:opacity-90"
               >
-                Shop The Sale →
+                Shop Bestsellers →
               </a>
               {/* <Link
                 href="/programs"
@@ -217,15 +229,12 @@ function DealsPageContent() {
         className={`mx-auto max-w-6xl scroll-mt-20 px-6 pb-16 ${hasDeals ? "pt-10 sm:pt-12" : "pt-16"}`}
       >
         <Reveal className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
-            Bestselling &amp; On Sale
-          </p>
-          <h2 className="mt-2 text-3xl font-semibold text-gray-900">
+          <h2 className="text-3xl font-semibold text-gray-900">
             Our Best-Selling Courses — Now Discounted
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-gray-500">
-            These globally recognized certifications are the ones our learners choose most — and
-            right now, they cost less.
+            These globally recognized certifications are the ones our learners choose most and
+            right now they cost less.
           </p>
         </Reveal>
 
@@ -262,6 +271,7 @@ function DealsPageContent() {
                   program={program}
                   buttonTone="blue"
                   cohort={nextOpenCohortForProgram(cohortsData?.results ?? [], program.id)}
+                  ctaLabel="View Course"
                 />
               </Reveal>
             );
@@ -273,8 +283,7 @@ function DealsPageContent() {
       <section className="bg-gray-50 px-6 py-16">
         <div className="mx-auto max-w-5xl">
           <Reveal className="text-center">
-            <p className="text-xs font-semibold uppercase tracking-wide text-secondary">How It Works</p>
-            <h2 className="mt-2 text-3xl font-semibold text-gray-900">No Codes. No Catch.</h2>
+            <h2 className="text-3xl font-semibold text-gray-900">How It Works</h2>
           </Reveal>
           <RevealGroup className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
             {HOW_IT_WORKS.map((step, i) => (
@@ -307,7 +316,7 @@ function DealsPageContent() {
               href="#deals"
               className="rounded-full bg-glass px-6 py-3 text-sm font-medium text-deep-blue hover:opacity-90"
             >
-              Shop The Sale →
+              Shop Bestsellers →
             </a>
             <Link
               href="/contact"

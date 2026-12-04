@@ -17,9 +17,12 @@ interface ProgramCardProps {
   // passes the next open one here (see types/cohort.ts's nextOpenCohortForProgram). Falls back to
   // the catalog base price and a generic "coming soon" label when there isn't one.
   cohort?: Cohort;
+  // Defaults to "Learn More" everywhere; the deals page overrides it to "View Course" since
+  // every card there already shows a visible discount, not just more info to go read.
+  ctaLabel?: string;
 }
 
-export function ProgramCard({ program, buttonTone = "cyan", cohort }: ProgramCardProps) {
+export function ProgramCard({ program, buttonTone = "cyan", cohort, ctaLabel = "Learn More" }: ProgramCardProps) {
   const badge = program.has_pmi_badge
     ? "PMI Authorized"
     : program.has_pecb_badge
@@ -93,7 +96,7 @@ export function ProgramCard({ program, buttonTone = "cyan", cohort }: ProgramCar
           href={`/programs/${program.slug}`}
           className={`mt-3 flex items-center justify-center gap-1 rounded-full px-4 py-2.5 text-sm font-medium hover:opacity-90 ${buttonClass}`}
         >
-          Learn More →
+          {ctaLabel} →
         </Link>
       </div>
     </div>
