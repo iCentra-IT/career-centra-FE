@@ -7,7 +7,7 @@ import { useCohortsByProgram } from "@/hooks/queries/cohort";
 import { useRelatedPathPrograms } from "@/hooks/queries/career-paths";
 import type { Cohort } from "@/types/cohort";
 import { programOrCohortPrice } from "@/types/programs";
-import { displayTitle, formatShortDate } from "@/lib/format";
+import { displayTitle, formatMoney, formatShortDate } from "@/lib/format";
 import { ReferralPrice } from "@/components/marketing/referral-price";
 import { ProgramAddonsPanel } from "@/components/marketing/program-addons-panel";
 import { trackEvent } from "@/lib/analytics";
@@ -28,10 +28,12 @@ import {
 } from "@/components/marketing/facilitator-detail";
 
 const TABS = [
+  { label: "What's Included", id: "fee-covers" },
   { label: "Learning Outcome", id: "learning-outcomes" },
   { label: "Audience", id: "audience" },
   { label: "Requirements", id: "requirements" },
   { label: "Course Content", id: "course-content" },
+  { label: "Exam Requirements", id: "exam-requirements" },
   { label: "Certification", id: "certification" },
   { label: "Testimonials", id: "reviews" },
   { label: "FAQs", id: "faq" },
@@ -99,7 +101,9 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
   const [selectedFacilitator, setSelectedFacilitator] = useState<FacilitatorDetail | null>(null);
   const [headerOffset, setHeaderOffset] = useState(0);
   const [addonIds, setAddonIds] = useState<number[]>([]);
+  const [showStickyBar, setShowStickyBar] = useState(false);
   const tabBarRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
 
   // Measure the sticky marketing header's real height so the tab bar sticks flush beneath it —
   // the header is a different height on mobile (single row) vs desktop (two rows).
@@ -114,6 +118,28 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
     observer.observe(header);
     return () => observer.disconnect();
   }, []);
+
+  // Condensed title/price/CTA bar (PMI's pattern, not Udemy's floating sidebar) — hidden while the
+  // hero section (title, price card, everything in it) is still visible, appears only once the
+  // whole hero has scrolled up past the sticky header, so there's a one-glance way to see the
+  // price and enroll without the card itself floating down the page.
+  // Driven by scroll position (same pattern as the tab-highlighting effect below) rather than
+  // IntersectionObserver — its first automatic callback can fire before the hero's layout (images,
+  // fonts) has settled, which was leaving the bar stuck visible on load.
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return;
+
+    const updateStickyBar = () => setShowStickyBar(el.getBoundingClientRect().bottom <= headerOffset);
+
+    updateStickyBar();
+    window.addEventListener("scroll", updateStickyBar, { passive: true });
+    window.addEventListener("resize", updateStickyBar);
+    return () => {
+      window.removeEventListener("scroll", updateStickyBar);
+      window.removeEventListener("resize", updateStickyBar);
+    };
+  }, [program, headerOffset]);
 
   // Highlight whichever tab's section has scrolled up past the sticky tab bar.
   useEffect(() => {
@@ -168,8 +194,8 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
   // don't meet every day in that range.
   const durationDays = currentCohort?.number_of_class_days ?? null;
 
-  // program.facilitators has come back empty on every program seen so far — the confirmed source
-  // of facilitator info is the cohort (facilitator_name), not the program itself.
+  // program.facilitators is now confirmed populated (types/programs.ts) — still fall back to the
+  // cohort's plain-text facilitator_name below when a program genuinely has none linked yet.
   const leadFacilitator = program.facilitators?.[0];
   const cohortFacilitatorName = currentCohort?.facilitator_name;
   const price = programOrCohortPrice(program.pricing_mode, program, currentCohort);
@@ -200,15 +226,189 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
     };
   };
 
+  const priceCard = (
+    <div className="rounded-2xl bg-white p-6 text-gray-900 shadow-lg shadow-black/5 ring-1 ring-gray-100">
+      {/* Leads with a quick "is this for me" read — level + certifying body — before price, same
+          decision-first framing a certification body's own page uses rather than a pure cart. */}
+      <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+        <span className="rounded-full bg-main/10 px-2.5 py-1 text-main">{program.level_display}</span>
+        {program.certification_body && program.certification_body !== "icentra" && (
+          <span className="rounded-full bg-secondary/10 px-2.5 py-1 text-secondary uppercase">
+            {program.certification_body}
+          </span>
+        )}
+      </div>
+
+      <div className="mt-4">
+        <ReferralPrice
+          referral={program.referral}
+          automaticDiscount={program.automatic_discount}
+          amount={price.amount}
+          currency={price.currency}
+          className="text-3xl font-bold text-main"
+          strikeClassName="text-sm font-normal text-gray-400 line-through"
+        />
+        <p className="text-xs text-gray-400">per person</p>
+        {program.what_fee_covers?.length > 0 && (
+          <a href="#fee-covers" className="mt-1.5 inline-block text-xs font-medium text-secondary hover:underline">
+            See what your fee covers →
+          </a>
+        )}
+      </div>
+
+      <div className="mt-5 flex flex-col gap-3 border-t border-gray-100 pt-4 text-sm">
+        {currentCohort && (
+          <div className="flex justify-between">
+            <span className="text-gray-400">Current cohort</span>
+            <span className="font-medium text-gray-900">{formatShortDate(currentCohort.starts_on)}</span>
+          </div>
+        )}
+        {nextCohort && (
+          <div className="flex justify-between">
+            <span className="text-gray-400">Next Cohort</span>
+            <span className="font-medium text-gray-900">{formatShortDate(nextCohort.starts_on)}</span>
+          </div>
+        )}
+        {currentCohort && (
+          <div className="flex justify-between">
+            <span className="text-gray-400">Class Days</span>
+            <span className="font-medium text-gray-900">{currentCohort.number_of_class_days}</span>
+          </div>
+        )}
+        <div className="flex justify-between">
+          <span className="text-gray-400">Level</span>
+          <span className="font-medium text-gray-900">{program.level_display}</span>
+        </div>
+        {currentCohort && (
+          <div className="flex justify-between">
+            <span className="text-gray-400">Seats remaining</span>
+            <span className="font-medium text-gray-900">
+              {currentCohort.seat_capacity - currentCohort.seats_taken} of {currentCohort.seat_capacity}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <ProgramAddonsPanel
+        addons={program.addons ?? []}
+        cohortId={currentCohort?.id}
+        programSlug={program.slug}
+        programTitle={program.title}
+        selectedIds={addonIds}
+        onChange={setAddonIds}
+      />
+
+      <div className="mt-5 flex flex-col gap-2">
+        {hasOpenCohort ? (
+          <>
+            <EnrolButton
+              cohortId={currentCohort?.id}
+              addonIds={addonIds}
+              enrollmentOpen={currentCohort?.is_enrollment_open}
+              withCoupon
+              programId={program.id}
+              programName={program.title}
+              amount={price.amount}
+              currency={price.currency}
+              className="w-full rounded-md bg-main px-4 py-3 text-center text-sm font-semibold text-white hover:bg-deep-blue disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              Enroll Now
+            </EnrolButton>
+            {currentCohort && <AddToCartButton item={cartItemFor(currentCohort)} />}
+          </>
+        ) : (
+          <WaitlistJoinButton programId={program.id} waitlisted={program.waitlist_joined} />
+        )}
+        <Link
+          href="/contact"
+          className="rounded-md border border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          Speak to an Advisor
+        </Link>
+      </div>
+    </div>
+  );
+
+  // Precedence matches ReferralPrice (components/marketing/referral-price.tsx): a referral
+  // partner's discount wins when present, otherwise the automatic discount, otherwise plain price
+  // — duplicated here rather than imported since the condensed bar shows it as two labeled
+  // columns (PMI's "Member price" / "Full price" layout) instead of ReferralPrice's inline
+  // strikethrough-plus-amount string.
+  const hasReferralDiscount = !!(program.referral?.original_price && program.referral?.discounted_price);
+  const stickyBarPrice = hasReferralDiscount
+    ? {
+        original: program.referral!.original_price!,
+        discounted: program.referral!.discounted_price!,
+        currency: program.referral!.pinned_currency,
+      }
+    : program.automatic_discount
+      ? {
+          original: program.automatic_discount.original_price,
+          discounted: program.automatic_discount.discounted_price,
+          currency: price.currency,
+        }
+      : null;
+
   return (
     <div>
+      {/* Condensed title/price/Enroll bar — PMI's pattern (a slim bar that appears once you've
+          scrolled past the real price card), not a floating sidebar: it stays out of the layout
+          entirely (fixed, not part of the grid) so the page keeps its normal single-column
+          spacing, and only becomes visible once the whole hero section has scrolled out of view. */}
+      <div
+        className={`fixed inset-x-0 z-30 border-b border-gray-100 bg-white px-6 py-3 shadow-sm transition-transform duration-200 ${
+          showStickyBar ? "translate-y-0" : "-translate-y-full"
+        }`}
+        style={{ top: headerOffset }}
+      >
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+          <p className="min-w-0 truncate font-semibold text-main">{displayTitle(program.title)}</p>
+          <div className="flex shrink-0 items-center gap-6">
+            {stickyBarPrice ? (
+              <>
+                <div>
+                  <p className="text-xs text-gray-400">Discounted price</p>
+                  <p className="font-semibold text-gray-900">
+                    {formatMoney(stickyBarPrice.discounted, stickyBarPrice.currency)}
+                  </p>
+                </div>
+                <div className="hidden sm:block">
+                  <p className="text-xs text-gray-400">Full price</p>
+                  <p className="font-semibold text-gray-400 line-through">
+                    {formatMoney(stickyBarPrice.original, stickyBarPrice.currency)}
+                  </p>
+                </div>
+              </>
+            ) : (
+              <div>
+                <p className="text-xs text-gray-400">Price</p>
+                <p className="font-semibold text-gray-900">{formatMoney(price.amount, price.currency)}</p>
+              </div>
+            )}
+            {hasOpenCohort ? (
+              <EnrolButton
+                cohortId={currentCohort?.id}
+                addonIds={addonIds}
+                enrollmentOpen={currentCohort?.is_enrollment_open}
+                withCoupon
+                programId={program.id}
+                programName={program.title}
+                amount={price.amount}
+                currency={price.currency}
+                className="rounded-full bg-deep-blue px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Enroll Now
+              </EnrolButton>
+            ) : (
+              <WaitlistJoinButton programId={program.id} waitlisted={program.waitlist_joined} />
+            )}
+          </div>
+        </div>
+      </div>
+
       <section
+        ref={heroRef}
         className="relative overflow-hidden bg-linear-to-br from-main to-deep-blue bg-cover bg-center px-6 py-14 text-white"
-        // style={
-        //   program.cover_image_url
-        //     ? { backgroundImage: `url("${program.cover_image_url}")` }
-        //     : undefined
-        // }
       >
         {/* When a cover image is set it sits behind this same gradient, tinted rather than solid so
             the photo actually reads through it while the hero text stays legible; with no image
@@ -287,88 +487,7 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
             )}
           </div>
 
-          <div className="h-fit rounded-2xl bg-white p-6 text-gray-900">
-            <ReferralPrice
-              referral={program.referral}
-              automaticDiscount={program.automatic_discount}
-              amount={price.amount}
-              currency={price.currency}
-              className="text-3xl font-bold text-main"
-              strikeClassName="text-sm font-normal text-gray-400 line-through"
-            />
-            <p className="text-xs text-gray-400">per person</p>
-
-            <div className="mt-5 flex flex-col gap-3 border-t border-gray-100 pt-4 text-sm">
-              {currentCohort && (
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Current cohort</span>
-                  <span className="font-medium text-gray-900">{formatShortDate(currentCohort.starts_on)}</span>
-                </div>
-              )}
-              {nextCohort && (
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Next Cohort</span>
-                  <span className="font-medium text-gray-900">{formatShortDate(nextCohort.starts_on)}</span>
-                </div>
-              )}
-              {currentCohort && (
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Class Days</span>
-                  <span className="font-medium text-gray-900">{currentCohort.number_of_class_days}</span>
-                </div>
-              )}
-              <div className="flex justify-between">
-                <span className="text-gray-400">Level</span>
-                <span className="font-medium text-gray-900">{program.level_display}</span>
-              </div>
-              {currentCohort && (
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Seats remaining</span>
-                  <span className="font-medium text-gray-900">
-                    {currentCohort.seat_capacity - currentCohort.seats_taken} of {currentCohort.seat_capacity}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <ProgramAddonsPanel
-              addons={program.addons ?? []}
-              cohortId={currentCohort?.id}
-              programSlug={program.slug}
-              programTitle={program.title}
-              selectedIds={addonIds}
-              onChange={setAddonIds}
-            />
-
-            <div className="mt-5 flex flex-col gap-2">
-              {hasOpenCohort ? (
-                <>
-                  <EnrolButton
-                    cohortId={currentCohort?.id}
-                    addonIds={addonIds}
-                    enrollmentOpen={currentCohort?.is_enrollment_open}
-                    withCoupon
-                    programId={program.id}
-                    programName={program.title}
-                    amount={price.amount}
-                    currency={price.currency}
-                    className="w-full rounded-md bg-main px-4 py-3 text-center text-sm font-semibold text-white hover:bg-deep-blue disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    Enroll Now
-                  </EnrolButton>
-                  {currentCohort && <AddToCartButton item={cartItemFor(currentCohort)} />}
-                </>
-              ) : (
-                <WaitlistJoinButton programId={program.id} waitlisted={program.waitlist_joined} />
-              )}
-              <Link
-                href="/contact"
-                className="rounded-md border border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 hover:bg-gray-50"
-              >
-                Speak to an Advisor
-              </Link>
-            </div>
-          </div>
+          {priceCard}
         </div>
       </section>
 
@@ -396,6 +515,21 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
       </div>
 
       <div className="mx-auto max-w-6xl px-6 py-12">
+        {program?.what_fee_covers?.length > 0 && (
+          <section id="fee-covers" className="scroll-mt-32 py-6">
+            <SectionEyebrow>What&apos;s Included</SectionEyebrow>
+            <h2 className="mt-1 text-2xl font-semibold text-gray-900">What Your Fee Covers</h2>
+            <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {program.what_fee_covers.map((item) => (
+                <li key={item} className="flex items-start gap-2 text-sm text-gray-600">
+                  <CheckIcon />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {program?.learning_outcomes?.length > 0 && (
           <section id="learning-outcomes" className="scroll-mt-32 py-6">
             <SectionEyebrow>What You Will Learn</SectionEyebrow>
@@ -489,6 +623,20 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
                   );
                 })}
             </div>
+          </section>
+        )}
+
+        {program?.examination_requirement?.length > 0 && (
+          <section id="exam-requirements" className="scroll-mt-32 border-t border-gray-100 py-6">
+            <SectionEyebrow>Exam Requirements</SectionEyebrow>
+            <h2 className="mt-1 text-2xl font-semibold text-gray-900">What You Need For The Exam</h2>
+            <ul className="mt-5 flex flex-col gap-2.5">
+              {program.examination_requirement.map((item) => (
+                <li key={item} className="border-b border-gray-50 pb-2.5 text-sm text-gray-600 last:border-0">
+                  • {item}
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

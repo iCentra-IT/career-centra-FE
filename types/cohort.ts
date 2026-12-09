@@ -52,9 +52,18 @@ export type PatchCohortSessionRequest = Partial<CreateCohortSessionRequest>; // 
 export interface Cohort {
   id: number;
   program: CohortProgramSummary;
+  platform: string;
   starts_on: string; // date of the cohort's first class
   ends_on: string; // date of the cohort's last class
   number_of_class_days: number; // count of actual class days, distinct from the starts_on–ends_on span
+  delivery_mode: string; // "online" confirmed; likely also "hybrid" | "in_person"
+  location: string; // physical venue for hybrid/in-person runs, "" for online
+  // Confirmed real and present even on the list endpoint (a later capture — earlier checks only
+  // caught it on the detail/CohortDetail response). Always [] on every cohort sampled so far — no
+  // admin has populated one yet, so the real contents (a format tag like "Weekend Intensive" vs.
+  // a derived day/time label) are still unconfirmed. Don't build a format-picker UI on this without
+  // a live sample that has values in it.
+  schedule_option: string[];
   seat_capacity: number;
   seats_taken: number;
   seats_remaining: number;
@@ -70,7 +79,15 @@ export interface Cohort {
   price_override_ngn: string | null;
   effective_price_usd: string;
   effective_price_ngn: string;
+  // Confirmed real, same priceForMode-style pair as a program's own default_price/currency
+  // (types/programs.ts) — not read anywhere yet since programOrCohortPrice already derives the
+  // same thing from effective_price_usd/ngn, but modeled here since the field is genuinely there.
+  default_price: string;
+  currency: string;
   facilitator_name: string;
+  // Richer facilitator objects, distinct from facilitator_name — confirmed present on the list
+  // endpoint too, not just CohortDetail.
+  facilitator_display: ProgramFacilitator[];
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -91,11 +108,7 @@ export function nextOpenCohortForProgram(cohorts: Cohort[], programId: number): 
 // uses "program_modules" instead of "modules" for the program's own modules) — not modelled
 // here since nothing in the UI reads those yet.
 export interface CohortDetail extends Cohort {
-  platform: string;
   duration_weeks: number;
-  delivery_mode: string; // "online" confirmed; likely also "hybrid" | "in_person"
-  location: string;
-  facilitator_display: ProgramFacilitator[]; // richer facilitator objects, distinct from facilitator_name
   sessions: CohortSession[];
   modules: CohortModule[];
 }

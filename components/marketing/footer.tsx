@@ -25,7 +25,7 @@ const COMPANY_LINKS = [
   { label: "About CareerCentra", href: "/about" },
   { label: "Why CareerCentra", href: "/why-careercentra" },
   { label: "Partnerships", href: "/partnerships" },
-  // Blog temporarily hidden — see the matching note in components/marketing/header.tsx.
+  { label: "Blog", href: "/blog" },
   { label: "Become a Facilitator", href: "/facilitator" },
 ];
 

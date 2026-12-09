@@ -11,14 +11,13 @@ import { ProgramCard } from "@/components/marketing/program-card";
 import { CardGridSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { matchPathwayCategory } from "@/lib/pathways";
 import Image from "next/image";
-import { Reveal, staggerDelay } from "@/components/motion/reveal";
+import { Reveal, RevealGroup, RevealItem, staggerDelay } from "@/components/motion/reveal";
 import { TestimonialCard } from "@/components/marketing/testimonial-card";
 import { AutoScrollRow } from "@/components/marketing/auto-scroll-row";
 import { usePublicProgramReviews } from "@/hooks/queries/testimonials";
 import { yearsOfExperience } from "@/lib/years-of-experience";
-// Blog temporarily hidden site-wide — see the matching note in components/marketing/header.tsx.
-// BlogPostCard/useBlogLanding were used for a "From the Blog" section here; re-add both imports
-// along with the section further down to bring it back.
+import { BlogPostCard } from "@/components/marketing/blog-post-card";
+import { useBlogLanding } from "@/hooks/queries/blog";
 
 // Module-level (not inlined in the component) since React Compiler flags a direct Math.random()
 // call in a component body as impure — same reasoning as isBookableCohort in
@@ -326,6 +325,9 @@ export function HomeContent() {
 
   const { data: reviewsData, isLoading: reviewsLoading } = usePublicProgramReviews();
   const reviews = useMemo(() => shuffle(reviewsData?.results ?? []), [reviewsData]);
+
+  const { data: blogLanding, isLoading: blogLoading } = useBlogLanding();
+  const featuredPosts = blogLanding?.featured_posts ?? [];
 
   return (
     <div>
@@ -714,6 +716,31 @@ export function HomeContent() {
           </AutoScrollRow>
         )}
       </Reveal>
+
+      {/* From the Blog */}
+      {!blogLoading && featuredPosts.length > 0 && (
+        <Reveal as="section" className="mx-auto max-w-6xl px-6 py-16">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-secondary">From the Blog</p>
+              <h2 className="mt-2 text-3xl font-semibold text-gray-900">Insights for Your Career Journey</h2>
+            </div>
+            <Link href="/blog" className="hidden text-sm font-medium text-secondary hover:underline sm:inline">
+              Visit the Blog →
+            </Link>
+          </div>
+          <RevealGroup className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredPosts.slice(0, 3).map((post) => (
+              <RevealItem key={post.id} className="[&>*]:h-full">
+                <BlogPostCard post={post} className="h-full" />
+              </RevealItem>
+            ))}
+          </RevealGroup>
+          <Link href="/blog" className="mt-6 block text-center text-sm font-medium text-secondary hover:underline sm:hidden">
+            Visit the Blog →
+          </Link>
+        </Reveal>
+      )}
 
       {/* CTA: advisor */}
       <Reveal as="section" className="mx-auto max-w-6xl px-6 pb-6">

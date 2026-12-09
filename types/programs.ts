@@ -71,6 +71,32 @@ export interface ProgramAutomaticDiscountPricing {
   discounted_price: string;
 }
 
+// The embedded cohort summary on `next_cohort` (list + detail) and `cohorts` (detail only) —
+// confirmed real via a live GET /api/programs/ and GET /api/programs/{slug}/ capture. Deliberately
+// leaner than the standalone `Cohort` type (types/cohort.ts): no `program` (redundant, already
+// nested under the program itself), no `seats_remaining`/`price_override_*`/`schedule_option`/
+// `is_active`/timestamps — none of those were present in the captured payload, so this models
+// exactly what's actually returned rather than reusing the fuller type and hoping the rest lines up.
+export interface ProgramEmbeddedCohort {
+  id: number;
+  platform: string;
+  starts_on: string;
+  ends_on: string;
+  number_of_class_days: number;
+  delivery_mode: string;
+  location: string;
+  seat_capacity: number;
+  seats_taken: number;
+  is_enrollment_open: boolean;
+  is_sold_out: boolean;
+  is_nearly_full: boolean;
+  effective_price_usd: string;
+  effective_price_ngn: string;
+  default_price: string;
+  currency: string;
+  facilitator_display: ProgramFacilitator[];
+}
+
 // Confirmed query params for GET /api/programs/ (the public catalog listing).
 export interface ProgramListFilters {
   search?: string;
@@ -146,7 +172,9 @@ export interface ProgramSummaryBase {
   // the list serializer after that. Empty string when unset.
   badge_image_url: string;
   is_bestseller: boolean;
-  next_cohort: string | null; // shape when set is unconfirmed — always null/pre-formatted display date on every item captured so far
+  // Previously typed as `string | null` ("shape unconfirmed") — a later live capture confirmed
+  // it's actually the soonest upcoming cohort as a full object (or null when none), not a string.
+  next_cohort: ProgramEmbeddedCohort | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -156,6 +184,11 @@ export interface ProgramSummaryBase {
   // See ProgramAutomaticDiscountPricing above — null when no automatic discount is active for
   // this program/currency right now.
   automatic_discount?: ProgramAutomaticDiscountPricing | null;
+  // USD-normalized siblings of `referral` — confirmed present (nullable) on both the list and
+  // detail endpoints by a later capture, no description given on the backend's own schema.
+  // Likely for cross-currency sorting/display of the referral discount; nothing reads these yet.
+  referral_discount_amount_usd?: string | null;
+  referral_discounted_price_usd?: string | null;
 }
 
 // Confirmed real shape from an actual captured GET /api/programs/ response (paginated: {success,
@@ -322,6 +355,9 @@ export interface Program extends ProgramListItem {
   prerequisites: ProgramPrerequisite[];
   modules: ProgramModule[];
   certification: ProgramCertification | null;
+  // Confirmed populated by a later live capture — an earlier check that found this always empty
+  // was against a program with no facilitators actually assigned to any of its cohorts yet, not a
+  // backend gap. The lead-facilitator fallback in program-detail-content.tsx still applies.
   facilitators: ProgramFacilitator[];
   reviews: ProgramReview[];
   // badge_image_url is inherited from ProgramListItem — confirmed present on both the list and
@@ -331,6 +367,17 @@ export interface Program extends ProgramListItem {
   // actually exist, or use a different read-side name. Verify against a real response once a
   // program has resources uploaded.
   resources: ProgramResource[];
+  // Both confirmed real on GET /api/programs/{slug}/ by a later capture — [] on every program
+  // checked so far (no admin has filled these in yet). Render the same way as learning_outcomes/
+  // who_should_attend below: hide the section entirely while empty, don't show a placeholder.
+  what_fee_covers: string[];
+  examination_requirement: string[];
+  // All of this program's upcoming cohorts (starts_on >= today), soonest first — confirmed
+  // embedded directly on the detail endpoint by a later capture. The earlier "GET /api/programs/
+  // doesn't embed cohorts" note (types/cohort.ts) was only ever true for the *list* endpoint;
+  // program-detail-content.tsx's separate useCohortsByProgram(program.id) call still works and
+  // hasn't been replaced by this yet, but could be.
+  cohorts?: ProgramEmbeddedCohort[];
 }
 
 // Write-side module/lesson shapes — no id/lesson_count, those are server-assigned/derived.
