@@ -27,6 +27,9 @@ import {
   type FacilitatorDetail,
 } from "@/components/marketing/facilitator-detail";
 
+// Condensed scroll-triggered price/CTA bar is built but hidden for now per request.
+const SHOW_STICKY_BAR = false;
+
 const TABS = [
   { label: "What's Included", id: "fee-covers" },
   { label: "Learning Outcome", id: "learning-outcomes" },
@@ -354,57 +357,60 @@ export function ProgramDetailContent({ slug }: { slug: string }) {
       {/* Condensed title/price/Enroll bar — PMI's pattern (a slim bar that appears once you've
           scrolled past the real price card), not a floating sidebar: it stays out of the layout
           entirely (fixed, not part of the grid) so the page keeps its normal single-column
-          spacing, and only becomes visible once the whole hero section has scrolled out of view. */}
-      <div
-        className={`fixed inset-x-0 z-30 border-b border-gray-100 bg-white px-6 py-3 shadow-sm transition-transform duration-200 ${
-          showStickyBar ? "translate-y-0" : "-translate-y-full"
-        }`}
-        style={{ top: headerOffset }}
-      >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <p className="min-w-0 truncate font-semibold text-main">{displayTitle(program.title)}</p>
-          <div className="flex shrink-0 items-center gap-6">
-            {stickyBarPrice ? (
-              <>
+          spacing, and only becomes visible once the whole hero section has scrolled out of view.
+          Disabled for now per request — kept in place, not deleted, in case it comes back. */}
+      {SHOW_STICKY_BAR && (
+        <div
+          className={`fixed inset-x-0 z-30 border-b border-gray-100 bg-white px-6 py-3 shadow-sm transition-transform duration-200 ${
+            showStickyBar ? "translate-y-0" : "-translate-y-full"
+          }`}
+          style={{ top: headerOffset }}
+        >
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+            <p className="min-w-0 truncate font-semibold text-main">{displayTitle(program.title)}</p>
+            <div className="flex shrink-0 items-center gap-6">
+              {stickyBarPrice ? (
+                <>
+                  <div>
+                    <p className="text-xs text-gray-400">Discounted price</p>
+                    <p className="font-semibold text-gray-900">
+                      {formatMoney(stickyBarPrice.discounted, stickyBarPrice.currency)}
+                    </p>
+                  </div>
+                  <div className="hidden sm:block">
+                    <p className="text-xs text-gray-400">Full price</p>
+                    <p className="font-semibold text-gray-400 line-through">
+                      {formatMoney(stickyBarPrice.original, stickyBarPrice.currency)}
+                    </p>
+                  </div>
+                </>
+              ) : (
                 <div>
-                  <p className="text-xs text-gray-400">Discounted price</p>
-                  <p className="font-semibold text-gray-900">
-                    {formatMoney(stickyBarPrice.discounted, stickyBarPrice.currency)}
-                  </p>
+                  <p className="text-xs text-gray-400">Price</p>
+                  <p className="font-semibold text-gray-900">{formatMoney(price.amount, price.currency)}</p>
                 </div>
-                <div className="hidden sm:block">
-                  <p className="text-xs text-gray-400">Full price</p>
-                  <p className="font-semibold text-gray-400 line-through">
-                    {formatMoney(stickyBarPrice.original, stickyBarPrice.currency)}
-                  </p>
-                </div>
-              </>
-            ) : (
-              <div>
-                <p className="text-xs text-gray-400">Price</p>
-                <p className="font-semibold text-gray-900">{formatMoney(price.amount, price.currency)}</p>
-              </div>
-            )}
-            {hasOpenCohort ? (
-              <EnrolButton
-                cohortId={currentCohort?.id}
-                addonIds={addonIds}
-                enrollmentOpen={currentCohort?.is_enrollment_open}
-                withCoupon
-                programId={program.id}
-                programName={program.title}
-                amount={price.amount}
-                currency={price.currency}
-                className="rounded-full bg-deep-blue px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                Enroll Now
-              </EnrolButton>
-            ) : (
-              <WaitlistJoinButton programId={program.id} waitlisted={program.waitlist_joined} />
-            )}
+              )}
+              {hasOpenCohort ? (
+                <EnrolButton
+                  cohortId={currentCohort?.id}
+                  addonIds={addonIds}
+                  enrollmentOpen={currentCohort?.is_enrollment_open}
+                  withCoupon
+                  programId={program.id}
+                  programName={program.title}
+                  amount={price.amount}
+                  currency={price.currency}
+                  className="rounded-full bg-deep-blue px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Enroll Now
+                </EnrolButton>
+              ) : (
+                <WaitlistJoinButton programId={program.id} waitlisted={program.waitlist_joined} />
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <section
         ref={heroRef}
