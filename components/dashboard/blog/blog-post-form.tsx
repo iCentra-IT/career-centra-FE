@@ -24,6 +24,7 @@ const schema = z.object({
   excerpt: z.string().min(1, "Excerpt is required").max(400, "Keep the excerpt under 400 characters"),
   content: z.string().min(1, "Content is required"),
   category: z.string().min(1, "Category is required"),
+  author_name: z.string().optional(),
   tags: z.string().optional(),
   meta_title: z.string().optional(),
   meta_description: z.string().optional(),
@@ -39,6 +40,7 @@ export interface BlogPostFormInitialValues {
   excerpt: string;
   content: string;
   category: number;
+  author_name: string;
   tags: string[];
   meta_title: string;
   meta_description: string;
@@ -97,6 +99,7 @@ export function BlogPostForm({
       excerpt: values.excerpt.trim(),
       content: values.content,
       category: Number(values.category),
+      author_name: values.author_name?.trim() ?? "",
       tags,
       meta_title: values.meta_title?.trim() ?? "",
       meta_description: values.meta_description?.trim() ?? "",
@@ -190,6 +193,12 @@ export function BlogPostForm({
         </div>
         <Input label="Tags" placeholder="career, remote, agile (comma separated)" {...register("tags")} />
       </div>
+
+      <Input
+        label="Author Name"
+        placeholder="Defaults to your account name"
+        {...register("author_name")}
+      />
 
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-2">

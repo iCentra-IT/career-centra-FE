@@ -124,6 +124,7 @@ export interface CreateBlogPostRequest {
   content: string;
   cover_image?: File;
   category: number;
+  author_name: string;
   tags: string[];
   meta_title: string;
   meta_description: string;

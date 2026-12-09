@@ -34,6 +34,7 @@ const EditMarketerPostPage = ({ params }: { params: Promise<{ slug: string }> })
             excerpt: post.excerpt,
             content: post.content,
             category: post.category,
+            author_name: post.author_name,
             tags: post.tags,
             meta_title: post.meta_title,
             meta_description: post.meta_description,
