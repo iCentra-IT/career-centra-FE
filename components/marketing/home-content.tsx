@@ -327,7 +327,12 @@ export function HomeContent() {
   const reviews = useMemo(() => shuffle(reviewsData?.results ?? []), [reviewsData]);
 
   const { data: blogLanding, isLoading: blogLoading } = useBlogLanding();
-  const featuredPosts = blogLanding?.featured_posts ?? [];
+  // Fall back to latest_posts when nothing's been flagged is_featured yet (true on the live
+  // backend right now) — otherwise this section silently disappears with no posts marked.
+  const featuredPosts =
+    blogLanding?.featured_posts && blogLanding.featured_posts.length > 0
+      ? blogLanding.featured_posts
+      : blogLanding?.latest_posts ?? [];
 
   return (
     <div>
@@ -717,31 +722,6 @@ export function HomeContent() {
         )}
       </Reveal>
 
-      {/* From the Blog */}
-      {!blogLoading && featuredPosts.length > 0 && (
-        <Reveal as="section" className="mx-auto max-w-6xl px-6 py-16">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-secondary">From the Blog</p>
-              <h2 className="mt-2 text-3xl font-semibold text-gray-900">Insights for Your Career Journey</h2>
-            </div>
-            <Link href="/blog" className="hidden text-sm font-medium text-secondary hover:underline sm:inline">
-              Visit the Blog →
-            </Link>
-          </div>
-          <RevealGroup className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredPosts.slice(0, 3).map((post) => (
-              <RevealItem key={post.id} className="[&>*]:h-full">
-                <BlogPostCard post={post} className="h-full" />
-              </RevealItem>
-            ))}
-          </RevealGroup>
-          <Link href="/blog" className="mt-6 block text-center text-sm font-medium text-secondary hover:underline sm:hidden">
-            Visit the Blog →
-          </Link>
-        </Reveal>
-      )}
-
       {/* CTA: advisor */}
       <Reveal as="section" className="mx-auto max-w-6xl px-6 pb-6">
         <div className="rounded-3xl bg-main px-8 py-14 text-center text-white">
@@ -768,6 +748,32 @@ export function HomeContent() {
           </div>
         </div>
       </Reveal>
+
+      {/* From the Blog */}
+      {!blogLoading && featuredPosts.length > 0 && (
+        <Reveal as="section" className="mx-auto max-w-6xl px-6 py-16">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-secondary">From the Blog</p>
+              <h2 className="mt-2 text-3xl font-semibold text-gray-900">Insights for Your Career Journey</h2>
+            </div>
+            <Link href="/blog" className="hidden text-sm font-medium text-secondary hover:underline sm:inline">
+              Visit the Blog →
+            </Link>
+          </div>
+          <RevealGroup className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredPosts.slice(0, 3).map((post) => (
+              <RevealItem key={post.id} className="[&>*]:h-full">
+                <BlogPostCard post={post} className="h-full" />
+              </RevealItem>
+            ))}
+          </RevealGroup>
+          <Link href="/blog" className="mt-6 block text-center text-sm font-medium text-secondary hover:underline sm:hidden">
+            Visit the Blog →
+          </Link>
+        </Reveal>
+      )}
+
 
       {/* CTA: start learning */}
       <Reveal as="section" className="mx-auto max-w-full mt-5">
