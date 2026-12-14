@@ -39,10 +39,19 @@ const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
 // Create/Edit).
 const STAFF_ADMIN_MANAGEABLE_ROLES: UserRole[] = ["student", "facilitator", "marketer"];
 
+// Omitting "deactivated" here used to mean the Edit User modal's status
+// <select> had no matching <option> for an already-deactivated account: the
+// browser falls back to displaying the first option ("Active") while the
+// underlying value stayed "deactivated" — so an admin opening the modal for
+// a deactivated user saw "Active" shown, and saving without touching the
+// dropdown silently resubmitted the correct value anyway, but the display
+// itself was wrong. See types/user.ts for why "deactivated" and "inactive"
+// are different statuses, not a naming duplicate of "suspended".
 const STATUS_OPTIONS: { value: UserStatus; label: string }[] = [
   { value: "active", label: "Active" },
   { value: "pending_verification", label: "Pending" },
   { value: "suspended", label: "Suspended" },
+  { value: "deactivated", label: "Deactivated" },
   { value: "inactive", label: "Inactive" },
 ];
 
@@ -52,6 +61,8 @@ function statusTone(status: string): "green" | "yellow" | "red" | "gray" {
   if (status === "active") return "green";
   if (status === "pending_verification") return "yellow";
   if (status === "suspended") return "red";
+  // "deactivated" and "inactive" both fall through to this — a muted/off
+  // tone fits either "turned off, reversible" or "permanently deleted."
   return "gray";
 }
 

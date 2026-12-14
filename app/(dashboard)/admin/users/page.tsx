@@ -32,6 +32,10 @@ function statusTone(status: string): "green" | "yellow" | "red" | "gray" {
   if (status === "active") return "green";
   if (status === "pending_verification") return "yellow";
   if (status === "suspended") return "red";
+  // "deactivated" and "inactive" both fall through to this — a muted/off
+  // tone fits either "turned off, reversible" or "permanently deleted" (the
+  // latter never actually shown here: the backend excludes is_deleted users
+  // from this list entirely). See types/user.ts for the distinction.
   return "gray";
 }
 

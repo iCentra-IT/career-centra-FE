@@ -38,9 +38,15 @@ export function roleLabel(role: UserRole): string {
   return ROLE_LABELS[role] ?? role;
 }
 
-export type UserStatus = 'pending_verification' | 'active' | 'suspended' | 'inactive'; 
-// ^ confirm the full list when you send the admin/status-related API — 
-// for now only "pending_verification" is confirmed, rest are placeholders
+// Locked to the backend's UserStatus (apps.users.enums). "deactivated" and
+// "inactive" are NOT the same thing: "deactivated" is the reversible,
+// self-service (or admin "Deactivate") state — ReactivateUserView only
+// accepts exactly this status — while "inactive" is set only by the
+// permanent-delete endpoint and is irreversible; permanently-deleted users
+// are excluded from every admin list query server-side, so "inactive" is
+// never actually seen in these UIs in practice. "suspended" exists on the
+// enum but isn't wired to any dedicated backend flow yet.
+export type UserStatus = 'pending_verification' | 'active' | 'suspended' | 'inactive' | 'deactivated';
 
 export interface User {
   id: number;
