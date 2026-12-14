@@ -79,7 +79,7 @@ export function CareerPathDetailContent({ slug }: { slug: string }) {
             <p className="mt-3 max-w-xl text-white/70">{pathway.excerpt || pathway.description}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href="/registration"
+                href="/registration?source=start_path"
                 className="rounded-full bg-glass px-6 py-3 text-sm font-medium text-deep-blue hover:opacity-90"
               >
                 Start Your Path →
@@ -271,7 +271,7 @@ export function CareerPathDetailContent({ slug }: { slug: string }) {
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
-              href="/registration"
+              href="/registration?source=start_learning"
               className="rounded-full bg-glass px-6 py-3 text-sm font-medium text-deep-blue hover:opacity-90"
             >
               Start Learning →

@@ -790,7 +790,7 @@ export function HomeContent() {
           </p>
           <div className="mt-6">
             <Link
-              href="/registration"
+              href="/registration?source=start_learning"
               className="inline-flex rounded-full bg-glass px-6 py-3 text-sm font-medium text-deep-blue hover:opacity-90"
             >
               Start Learning →

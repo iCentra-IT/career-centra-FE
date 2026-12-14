@@ -1,5 +1,5 @@
 // lib/api/types/auth.ts
-import { Industry, ReferralSource, StudentProfile } from './student';
+import { Industry, ReferralSource, RegistrationSource, StudentProfile } from './student';
 import { User } from './user';
 
 // cf_turnstile_response on RegisterRequest/LoginRequest/PasswordResetRequest and the other
@@ -20,6 +20,10 @@ export interface RegisterRequest {
   years_of_experience: number;
   industry: Industry;
   referral_source: ReferralSource;
+  // Which CTA led here (Start Path / Start Learning / Enroll Now) — optional,
+  // the backend defaults to "Register" when omitted (e.g. a direct signup not
+  // coming from a tracked CTA).
+  registration_source?: RegistrationSource;
   cf_turnstile_response?: string;
 }
 

@@ -23,6 +23,16 @@ export type ReferralSource =
   | 'icentra_website'
   | 'others';
 
+// Locked to the backend's RegistrationSource (apps.students.enums) — which CTA led to account
+// creation. Values are the exact strings the backend stores/sends to Zoho verbatim, not slugs —
+// optional on RegisterRequest; the backend defaults to "Register" when omitted.
+export type RegistrationSource =
+  | 'Register'
+  | 'Start Path'
+  | 'Start Learning'
+  | 'Enroll Now'
+  | 'Other';
+
 // Same currency set the cart/checkout endpoints accept (types/cart.ts's CartCurrency) — the
 // currency-preference endpoint's own doc only calls out NGN/USD as the toggle pair, but says any
 // supported currency can be set explicitly, so reusing that shared union rather than a narrower one.

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,8 +13,19 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PasswordStrength } from "@/components/ui/password-strength";
 import { TURNSTILE_ENABLED, TurnstileWidget } from "@/components/ui/turnstile-widget";
-import type { Industry, ReferralSource } from "@/types/student";
+import type { Industry, ReferralSource, RegistrationSource } from "@/types/student";
 import { trackEvent } from "@/lib/analytics";
+
+// Maps the `?source=` query param a marketing CTA link appends (e.g.
+// /registration?source=start_path from the career-path pages' "Start Your
+// Path"/"Start Learning" buttons) to the backend's RegistrationSource value.
+// Any unrecognised or missing value is left undefined — the backend defaults
+// to "Register" itself, so there's no need to duplicate that default here.
+const SOURCE_PARAM_TO_REGISTRATION_SOURCE: Record<string, RegistrationSource> = {
+  start_path: "Start Path",
+  start_learning: "Start Learning",
+  enroll_now: "Enroll Now",
+};
 
 const DRAFT_KEY = "registration-draft";
 const STEP_KEY = "registration-step";
@@ -80,8 +91,10 @@ const STEP1_FIELDS = [
   "password2",
 ] as const;
 
-const RegistrationPage = () => {
+const RegistrationForm = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const registrationSource = SOURCE_PARAM_TO_REGISTRATION_SOURCE[searchParams.get("source") ?? ""];
   const [step, setStep] = usePersistedState<"account" | "organisation">(STEP_KEY, "account");
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const registerMutation = useRegister();
@@ -114,7 +127,11 @@ const RegistrationPage = () => {
       return;
     }
     registerMutation.mutate(
-      { ...values, cf_turnstile_response: captchaToken ?? "" },
+      {
+        ...values,
+        ...(registrationSource ? { registration_source: registrationSource } : {}),
+        cf_turnstile_response: captchaToken ?? "",
+      },
       {
         onSuccess: () => {
           // Other tracked events (enrolment_started, programme_view, payment_success) all send
@@ -321,5 +338,11 @@ const RegistrationPage = () => {
     </div>
   );
 };
+
+const RegistrationPage = () => (
+  <Suspense fallback={null}>
+    <RegistrationForm />
+  </Suspense>
+);
 
 export default RegistrationPage;
