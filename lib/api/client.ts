@@ -16,9 +16,17 @@ export const apiClient = axios.create({
 });
 
 // Endpoints the persisted partner referral applies to — catalog browsing, cart (including cart
-// checkout, at /api/cart/checkout/), and the direct single-cohort "Enrol Now" checkout flow, which
-// lives under a separate /api/checkout/ prefix rather than under /api/cart.
-const PARTNER_REFERRAL_URL_PREFIXES = ["/api/programs", "/api/cart", "/api/checkout"];
+// checkout, at /api/cart/checkout/), the direct single-cohort "Enrol Now" checkout flow (a separate
+// /api/checkout/ prefix rather than under /api/cart), and registration specifically (not all of
+// /api/auth — login/logout/password-reset/etc have no use for it) so the backend can attribute a
+// new signup to the referring partner — see
+// apps/users/serializers.py RegisterSerializer._resolved_referral_code on the backend.
+const PARTNER_REFERRAL_URL_PREFIXES = [
+  "/api/programs",
+  "/api/cart",
+  "/api/checkout",
+  "/api/auth/register",
+];
 
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const token = getAccessToken();
