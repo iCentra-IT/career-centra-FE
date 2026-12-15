@@ -713,15 +713,17 @@ function ServerCart() {
           )}
 
           {cart.referral && (
-            <div className="flex items-center justify-between gap-3 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-800">
-              <span>
-                Partner discount applied via <strong>{cart.referral.partner_name}</strong>
-                {cart.referral.pricing_pinned && " — pricing locked to their currency"}
-              </span>
+            <div className="rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-800">
+              <p>
+                Partner discount via <strong>{cart.referral.partner_name}</strong>
+              </p>
+              {cart.referral.pricing_pinned && (
+                <p className="mt-0.5 text-blue-700/80">Pricing locked to their currency</p>
+              )}
               <button
                 type="button"
                 onClick={handleRemoveReferralPartner}
-                className="shrink-0 font-medium underline hover:no-underline"
+                className="mt-1 font-medium underline hover:no-underline"
               >
                 Remove
               </button>
