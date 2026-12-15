@@ -10,6 +10,8 @@ export type LeadPlatform = "learning" | "careercentra"; // confirmed
 export type LeadAudienceType = "individual" | "enterprise" | "executive"; // confirmed
 export type LeadIntentLevel = "high" | "mid" | "low"; // confirmed
 export type LeadStatus = "new" | (string & {}); // only "new" seen so far
+// apps.crm.enums.CRMSyncStatus — confirmed exact values.
+export type CrmSyncStatus = "pending" | "synced" | "failed";
 
 export interface CrmUserRef {
   id: number;
@@ -42,7 +44,11 @@ export interface CrmLead {
   detected_country: string;
   message: string;
   next_follow_up_date: string | null;
-  crm_synced: boolean;
+  // Was wrongly typed as a boolean `crm_synced` that the backend never actually sends (always
+  // read back as undefined, so the admin UI's sync badge showed "Pending" for every lead
+  // regardless of its real status) — the backend's LeadSerializer sends this field instead.
+  crm_sync_status: CrmSyncStatus;
+  crm_synced_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -66,7 +72,9 @@ export interface CrmLeadWriteRequest {
   detected_country?: string;
   message?: string;
   next_follow_up_date?: string | null;
-  crm_synced?: boolean;
+  // crm_sync_status/crm_synced_at are read_only_fields on the backend serializer — never
+  // writable, so deliberately not included here (the old crm_synced?: boolean never belonged
+  // in a write request type either way, since the backend never accepted or returned it).
 }
 
 export type PatchCrmLeadRequest = Partial<CrmLeadWriteRequest>;
@@ -226,7 +234,10 @@ export interface LeadFilters {
   source?: LeadSource;
   platform?: LeadPlatform;
   audience_type?: LeadAudienceType;
-  crm_synced?: boolean;
+  // Matches apps.crm.filters.LeadFilter's real field name — the old crm_synced?: boolean
+  // was sent as a query param the backend's filterset doesn't recognize, so this filter was
+  // silently a no-op regardless of which option was selected.
+  crm_sync_status?: CrmSyncStatus;
   page?: number;
   page_size?: number;
 }

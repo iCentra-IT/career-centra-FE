@@ -14,7 +14,14 @@ import { ActionsMenu } from "@/components/ui/actions-menu";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatShortDate } from "@/lib/format";
 import { crmLeadName } from "@/lib/crm";
-import type { CrmLead, LeadAudienceType, LeadFilters, LeadPlatform, LeadSource } from "@/types/crm";
+import type {
+  CrmLead,
+  CrmSyncStatus,
+  LeadAudienceType,
+  LeadFilters,
+  LeadPlatform,
+  LeadSource,
+} from "@/types/crm";
 
 const COLUMNS = ["Lead", "Source", "Platform", "Audience", "Intent", "Status", "Synced", "Follow-up", "Action"];
 
@@ -49,15 +56,27 @@ function intentTone(intent: CrmLead["intent_level"]): "green" | "yellow" | "gray
   return "gray";
 }
 
+function syncStatusLabel(status: CrmSyncStatus): string {
+  if (status === "synced") return "Synced";
+  if (status === "failed") return "Failed";
+  return "Pending";
+}
+
+function syncStatusTone(status: CrmSyncStatus): "green" | "red" | "gray" {
+  if (status === "synced") return "green";
+  if (status === "failed") return "red";
+  return "gray";
+}
+
 export function CrmLeadsPage({ basePath }: { basePath: string }) {
   const [filters, setFilters] = useState<LeadFilters>({ page: 1 });
-  const [syncedFilter, setSyncedFilter] = useState<"" | "yes" | "no">("");
+  const [syncedFilter, setSyncedFilter] = useState<"" | CrmSyncStatus>("");
   const [deleteTarget, setDeleteTarget] = useState<CrmLead | null>(null);
   const [exporting, setExporting] = useState(false);
 
   const effectiveFilters: LeadFilters = {
     ...filters,
-    crm_synced: syncedFilter === "" ? undefined : syncedFilter === "yes",
+    crm_sync_status: syncedFilter === "" ? undefined : syncedFilter,
   };
   const { data, isLoading, isFetching } = useCrmLeads(effectiveFilters);
   const deleteLead = useDeleteCrmLead();
@@ -168,14 +187,15 @@ export function CrmLeadsPage({ basePath }: { basePath: string }) {
         <select
           value={syncedFilter}
           onChange={(e) => {
-            setSyncedFilter(e.target.value as "" | "yes" | "no");
+            setSyncedFilter(e.target.value as "" | CrmSyncStatus);
             setFilters((prev) => ({ ...prev, page: 1 }));
           }}
           className={selectClass}
         >
           <option value="">Any CRM sync</option>
-          <option value="yes">Synced to CRM</option>
-          <option value="no">Not synced</option>
+          <option value="synced">Synced to CRM</option>
+          <option value="pending">Pending</option>
+          <option value="failed">Failed</option>
         </select>
       </div>
 
@@ -219,7 +239,10 @@ export function CrmLeadsPage({ basePath }: { basePath: string }) {
                 </td>
                 <td className="px-5 py-4 text-gray-600">{lead.status}</td>
                 <td className="px-5 py-4">
-                  <StatusBadge label={lead.crm_synced ? "Synced" : "Pending"} tone={lead.crm_synced ? "green" : "gray"} />
+                  <StatusBadge
+                    label={syncStatusLabel(lead.crm_sync_status)}
+                    tone={syncStatusTone(lead.crm_sync_status)}
+                  />
                 </td>
                 <td className="px-5 py-4 text-gray-600">
                   {lead.next_follow_up_date ? formatShortDate(lead.next_follow_up_date) : "—"}
