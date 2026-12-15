@@ -63,7 +63,14 @@ const registerSchema = z
     password: z.string().min(8, "At least 8 characters"),
     password2: z.string().min(1, "Please confirm your password"),
     org_name: z.string().min(1, "Organisation name is required"),
-    position: z.string().min(1, "Position is required"),
+    // Matches the backend's validate_position guard (apps.users.serializers.
+    // RegisterSerializer) — a real Contact turned up in Zoho with its Title
+    // set to its own email, traced to this field. Checked here too for
+    // instant feedback instead of a round trip.
+    position: z
+      .string()
+      .min(1, "Position is required")
+      .refine((value) => !value.includes("@"), "Enter a job title, not an email address"),
     years_of_experience: z.coerce.number().min(0, "Years of experience is required"),
     industry: z.enum(
       INDUSTRY_OPTIONS.map((o) => o.value) as [Industry, ...Industry[]],
@@ -256,7 +263,7 @@ const RegistrationForm = () => {
               <Input
                 label="Position"
                 required
-                placeholder="Enter your position"
+                placeholder="e.g. Software Engineer, Project Manager"
                 error={errors.position?.message}
                 {...register("position")}
               />
