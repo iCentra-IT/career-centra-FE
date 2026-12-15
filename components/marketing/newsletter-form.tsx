@@ -45,9 +45,10 @@ export function NewsletterForm({
       },
       {
         onSuccess: () => {
-          // Also feed the CRM — the capture endpoint upserts by email, so a repeat signup is harmless.
+          // Also feed the CRM, the capture endpoint upserts by email, so a repeat signup is harmless.
           captureLead.mutate({
             email: email.trim(),
+            first_name: firstName.trim() || undefined,
             source: "newsletter",
             platform: "careercentra",
             audience_type: "individual",
