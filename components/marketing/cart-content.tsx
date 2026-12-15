@@ -16,6 +16,7 @@ import {
   useRemoveStandaloneCartAddon,
 } from "@/hooks/mutations/cart";
 import { queryKeys } from "@/lib/api/query-keys";
+import { clearPersistedPartnerSlug } from "@/lib/referral-partner-session";
 import {
   displayTitle,
   formatShortDate,
@@ -578,6 +579,12 @@ function ServerCart() {
   // cart.automatic_discount_amount are each already scoped to just their own source.
   const couponDiscount = parseFloat(cart.coupon?.discount_amount ?? "0") || 0;
   const automaticDiscount = parseFloat(cart.automatic_discount_amount) || 0;
+
+  const handleRemoveReferralPartner = () => {
+    clearPersistedPartnerSlug();
+    queryClient.invalidateQueries({ queryKey: queryKeys.cart.root });
+    toast.success("Partner discount removed.");
+  };
   const couponRejected = !!cart.coupon && !cart.coupon.applied;
 
   const applyCoupon = () => {
@@ -702,6 +709,22 @@ function ServerCart() {
               <span className="font-medium">
                 −{formatCurrency(cart.coupon?.discount_amount ?? "0", cart.currency)}
               </span>
+            </div>
+          )}
+
+          {cart.referral && (
+            <div className="flex items-center justify-between gap-3 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-800">
+              <span>
+                Partner discount applied via <strong>{cart.referral.partner_name}</strong>
+                {cart.referral.pricing_pinned && " — pricing locked to their currency"}
+              </span>
+              <button
+                type="button"
+                onClick={handleRemoveReferralPartner}
+                className="shrink-0 font-medium underline hover:no-underline"
+              >
+                Remove
+              </button>
             </div>
           )}
 
