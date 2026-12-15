@@ -83,16 +83,19 @@ export async function createBlogComment(
 
 // -------------------------------------------------------------------------- newsletter (public)
 
-// cf_turnstile_response: field name UNCONFIRMED — see the matching note on RegisterRequest in
-// types/auth.ts.
+// cf_turnstile_response: field name UNCONFIRMED, see the matching note on RegisterRequest in
+// types/auth.ts. first_name: confirmed accepted by apps.newsletter.serializers.SubscribeSerializer
+// (optional, blank-allowed) - stored on Subscriber and sent on to Zoho's Contact First_Name via
+// apps.crm.zoho.build_subscriber_contact_fields.
 export async function subscribeNewsletter(
   email: string,
   cfTurnstileResponse?: string,
   source?: string,
+  firstName?: string,
 ): Promise<NewsletterActionResult> {
   const { data } = await apiClient.post<ApiResponse<NewsletterActionResult>>(
     "/api/blog/newsletter/subscribe/",
-    { email, cf_turnstile_response: cfTurnstileResponse },
+    { email, first_name: firstName, cf_turnstile_response: cfTurnstileResponse },
     { params: source ? { source } : undefined },
   );
   return unwrapObject<NewsletterActionResult>(data);

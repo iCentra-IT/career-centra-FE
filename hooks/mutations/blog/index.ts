@@ -73,10 +73,10 @@ export function useSubscribeNewsletter() {
   return useMutation<
     NewsletterActionResult,
     NormalizedError,
-    { email: string; cfTurnstileResponse?: string; source?: string }
+    { email: string; cfTurnstileResponse?: string; source?: string; firstName?: string }
   >({
-    mutationFn: ({ email, cfTurnstileResponse, source }) =>
-      subscribeNewsletter(email, cfTurnstileResponse, source),
+    mutationFn: ({ email, cfTurnstileResponse, source, firstName }) =>
+      subscribeNewsletter(email, cfTurnstileResponse, source, firstName),
   });
 }
 
