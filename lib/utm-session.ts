@@ -55,7 +55,7 @@ export function persistUtmAttributionFromSearch(search: string): void {
   const params = new URLSearchParams(search);
   const attribution = Object.fromEntries(
     UTM_PARAM_KEYS.map((key) => [key, params.get(key) ?? ""]),
-  ) as UtmAttribution;
+  ) as unknown as UtmAttribution;
 
   if (!UTM_PARAM_KEYS.some((key) => attribution[key])) return;
 

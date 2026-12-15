@@ -118,6 +118,15 @@ export function ProfileTab() {
       },
     );
 
+  const toggleMarketingEmails = (receiveEmails: boolean) =>
+    patchProfile.mutate(
+      { is_opted_out: !receiveEmails },
+      {
+        onSuccess: () => toast.success("Preference updated."),
+        onError: (err) => toast.error(err.message),
+      },
+    );
+
   return (
     <div>
       <h2 className="text-lg font-semibold text-gray-900">Profile</h2>
@@ -203,6 +212,22 @@ export function ProfileTab() {
           >
             <option>English, UK</option>
           </select>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <label className="flex items-start gap-2 text-sm text-gray-700">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300"
+              checked={!profile?.is_opted_out}
+              disabled={isLoading || patchProfile.isPending}
+              onChange={(e) => toggleMarketingEmails(e.target.checked)}
+            />
+            <span>
+              Marketing emails — receive emails about new courses, certifications, and offers.
+              You can turn this off anytime.
+            </span>
+          </label>
         </div>
 
         <div className="flex gap-3">

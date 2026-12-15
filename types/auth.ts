@@ -24,6 +24,9 @@ export interface RegisterRequest {
   // the backend defaults to "Register" when omitted (e.g. a direct signup not
   // coming from a tracked CTA).
   registration_source?: RegistrationSource;
+  // Explicit opt-in checkbox at registration — unchecked by default, never
+  // required to complete registration. Omitted entirely is equivalent to false.
+  marketing_consent?: boolean;
   cf_turnstile_response?: string;
 }
 
@@ -49,6 +52,10 @@ export interface UpdateProfileRequest {
   // existing avatar untouched on a PATCH; send `null` to explicitly clear it (goes out as plain
   // JSON via toRequestBody since removing without picking a new file leaves no File in the payload).
   avatar?: File | null;
+  // The account-settings "Marketing emails" toggle — true means opted OUT
+  // (no marketing email), matching the backend's User.is_opted_out field name
+  // directly. Omit to leave unchanged.
+  is_opted_out?: boolean;
 }
 
 export type UpdateProfileResponse = User;

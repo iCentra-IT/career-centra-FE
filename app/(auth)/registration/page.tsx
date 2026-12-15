@@ -73,6 +73,7 @@ const registerSchema = z
       REFERRAL_SOURCE_OPTIONS.map((o) => o.value) as [ReferralSource, ...ReferralSource[]],
       { errorMap: () => ({ message: "Referral source is required" }) },
     ),
+    marketing_consent: z.boolean(),
   })
   .refine((data) => data.password === data.password2, {
     message: "Passwords do not match",
@@ -101,7 +102,7 @@ const RegistrationForm = () => {
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { years_of_experience: 0 },
+    defaultValues: { years_of_experience: 0, marketing_consent: false },
   });
   const {
     register,
@@ -313,6 +314,18 @@ const RegistrationForm = () => {
                 )}
               </div>
             </div>
+
+            <label className="mt-6 flex items-start gap-2 text-sm text-gray-600">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300"
+                {...register("marketing_consent")}
+              />
+              <span>
+                Send me emails about new courses, certifications, and offers from CareerCentra.
+                You can unsubscribe anytime.
+              </span>
+            </label>
 
             <TurnstileWidget onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(null)} className="mt-6" />
 

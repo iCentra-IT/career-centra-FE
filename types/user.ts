@@ -59,6 +59,9 @@ export interface User {
   email_verified: boolean;
   is_active: boolean;
   date_joined: string; // ISO 8601
+  // true = opted OUT of marketing email. Writable via PATCH /api/auth/me/ —
+  // the account-settings "Marketing emails" toggle's durable unsubscribe path.
+  is_opted_out: boolean;
   // UNCONFIRMED — no backend sample for this field yet. Added on the same convention as every
   // other file-upload field in this app (cover_image_url, facilitator avatar_url): the write side
   // is `avatar` (a File, see UpdateProfileRequest in types/auth.ts), the read side comes back as
