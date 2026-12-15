@@ -88,10 +88,12 @@ export async function createBlogComment(
 export async function subscribeNewsletter(
   email: string,
   cfTurnstileResponse?: string,
+  source?: string,
 ): Promise<NewsletterActionResult> {
   const { data } = await apiClient.post<ApiResponse<NewsletterActionResult>>(
     "/api/blog/newsletter/subscribe/",
     { email, cf_turnstile_response: cfTurnstileResponse },
+    { params: source ? { source } : undefined },
   );
   return unwrapObject<NewsletterActionResult>(data);
 }

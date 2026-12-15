@@ -118,7 +118,7 @@ export function MarketingFooter() {
               New CareerCentra articles, certification tips and program updates — no spam.
             </p>
           </div>
-          <NewsletterForm theme="dark" className="w-full sm:max-w-sm" />
+          <NewsletterForm theme="dark" className="w-full sm:max-w-sm" source="footer" />
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">

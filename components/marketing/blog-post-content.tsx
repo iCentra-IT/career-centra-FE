@@ -182,7 +182,7 @@ export function BlogPostContent({ slug }: { slug: string }) {
           <p className="mt-1 text-sm text-white/70">
             Get new CareerCentra articles like this one delivered to your inbox.
           </p>
-          <NewsletterForm theme="dark" className="mt-4 max-w-md" />
+          <NewsletterForm theme="dark" className="mt-4 max-w-md" source="blog_post" />
         </Reveal>
       </section>
 

@@ -62,7 +62,7 @@ export function BlogLandingContent() {
 
           {/* <div className="mt-6 max-w-sm mx-auto rounded-2xl bg-white/10 p-5 text-left">
             <p className="text-sm font-semibold">Get new articles in your inbox</p>
-            <NewsletterForm theme="dark" className="mt-4" />
+            <NewsletterForm theme="dark" className="mt-4" source="blog_hero" />
           </div> */}
         </Reveal>
       </section>

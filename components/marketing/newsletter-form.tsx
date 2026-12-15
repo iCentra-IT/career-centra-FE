@@ -13,9 +13,15 @@ import { TURNSTILE_ENABLED, TurnstileWidget } from "@/components/ui/turnstile-wi
 export function NewsletterForm({
   theme = "dark",
   className = "",
+  source,
 }: {
   theme?: "dark" | "light";
   className?: string;
+  // Where this instance of the form is rendered — read by the backend
+  // (?source= query param, already built) and, once the matching Zoho
+  // Contacts fields exist, used to tell Blog_Subscription apart from
+  // Newsletter_Subscription (see apps.crm.zoho.build_subscriber_contact_fields).
+  source?: string;
 }) {
   const [email, setEmail] = useState("");
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
@@ -30,7 +36,7 @@ export function NewsletterForm({
       return;
     }
     subscribe.mutate(
-      { email: email.trim(), cfTurnstileResponse: captchaToken ?? "" },
+      { email: email.trim(), cfTurnstileResponse: captchaToken ?? "", source },
       {
         onSuccess: () => {
           // Also feed the CRM — the capture endpoint upserts by email, so a repeat signup is harmless.

@@ -70,8 +70,13 @@ export function useUnsubscribeNewsletter() {
 }
 
 export function useSubscribeNewsletter() {
-  return useMutation<NewsletterActionResult, NormalizedError, { email: string; cfTurnstileResponse?: string }>({
-    mutationFn: ({ email, cfTurnstileResponse }) => subscribeNewsletter(email, cfTurnstileResponse),
+  return useMutation<
+    NewsletterActionResult,
+    NormalizedError,
+    { email: string; cfTurnstileResponse?: string; source?: string }
+  >({
+    mutationFn: ({ email, cfTurnstileResponse, source }) =>
+      subscribeNewsletter(email, cfTurnstileResponse, source),
   });
 }
 
