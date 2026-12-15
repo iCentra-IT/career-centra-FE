@@ -224,7 +224,7 @@ export function ProfileTab() {
               onChange={(e) => toggleMarketingEmails(e.target.checked)}
             />
             <span>
-              Marketing emails — receive emails about new courses, certifications, and offers.
+              Marketing emails: receive emails about new courses, certifications, and offers.
               You can turn this off anytime.
             </span>
           </label>
