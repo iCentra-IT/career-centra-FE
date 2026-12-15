@@ -8,6 +8,7 @@ import {
 } from "../store/authStore";
 import { ApiErrorResponse, normalizeError } from "@/types/api";
 import { getPersistedPartnerSlug } from "../referral-partner-session";
+import { getPersistedUtmAttribution } from "../utm-session";
 
 export const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL,
@@ -28,6 +29,11 @@ const PARTNER_REFERRAL_URL_PREFIXES = [
   "/api/auth/register",
 ];
 
+// UTM attribution is only ever consumed at registration (apps.users.serializers
+// .RegisterSerializer._resolved_utm_fields) — unlike the partner referral, nothing
+// reads it on programs/cart/checkout, so it's not worth attaching there too.
+const UTM_ATTRIBUTION_URL_PREFIXES = ["/api/auth/register"];
+
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const token = getAccessToken();
   if (token && config.headers) {
@@ -38,6 +44,15 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     const partnerSlug = getPersistedPartnerSlug();
     if (partnerSlug && config.headers) {
       config.headers["X-Partner-Referral"] = partnerSlug;
+    }
+  }
+  if (UTM_ATTRIBUTION_URL_PREFIXES.some((prefix) => url.startsWith(prefix))) {
+    const utm = getPersistedUtmAttribution();
+    if (utm && config.headers) {
+      if (utm.utm_source) config.headers["X-UTM-Source"] = utm.utm_source;
+      if (utm.utm_medium) config.headers["X-UTM-Medium"] = utm.utm_medium;
+      if (utm.utm_campaign) config.headers["X-UTM-Campaign"] = utm.utm_campaign;
+      if (utm.utm_content) config.headers["X-UTM-Content"] = utm.utm_content;
     }
   }
   return config;
