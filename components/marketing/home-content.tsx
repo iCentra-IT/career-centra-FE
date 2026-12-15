@@ -18,6 +18,8 @@ import { usePublicProgramReviews } from "@/hooks/queries/testimonials";
 import { yearsOfExperience } from "@/lib/years-of-experience";
 import { BlogPostCard } from "@/components/marketing/blog-post-card";
 import { useBlogLanding } from "@/hooks/queries/blog";
+import { useAuthStore } from "@/lib/store/authStore";
+import { dashboardHomeFor } from "@/types/user";
 
 // Module-level (not inlined in the component) since React Compiler flags a direct Math.random()
 // call in a component body as impure — same reasoning as isBookableCohort in
@@ -312,6 +314,7 @@ const PARTNER_BADGES = [
 
 
 export function HomeContent() {
+  const user = useAuthStore((s) => s.user);
   const { data: programs, isLoading: programsLoading } = usePrograms();
   const { data: pathwaysData, isLoading: pathwaysLoading } = useCareerPaths();
   const pathways = useMemo(
@@ -354,11 +357,10 @@ export function HomeContent() {
             <div className="mt-8 flex flex-wrap gap-3">
               
               <Link
-                href="/registration"
+                href={user ? dashboardHomeFor(user.role) : "/registration"}
                 className="rounded-full bg-glass px-6 py-3 text-sm font-medium text-deep-blue hover:opacity-90"
-                // className="rounded-full border border-white/30 px-6 py-3 text-sm font-medium text-white hover:bg-white/10"
               >
-                Create an Account
+                {user ? "Go to Dashboard" : "Create an Account"}
               </Link>
               <Link
                 href="/career-paths"
